@@ -1,0 +1,103 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}درخواست‌های همکاری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_list.css' %}">
+<link rel="stylesheet" href="{% static 'css/collab_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header list-header">
+        <h3 class="title-with-icon">
+            <i class="ph ph-handshake"></i> درخواست‌های همکاری
+            {% if pending_count > 0 %}
+            <span class="badge-counter">{{ pending_count }} جدید</span>
+            {% endif %}
+        </h3>
+    </div>
+
+    <div class="filter-section">
+        <form method="get" class="search-form">
+            <div class="search-wrapper">
+                <i class="ph ph-magnifying-glass search-icon"></i>
+                <input type="text" name="q" value="{{ current_search }}" placeholder="جستجو نام، مهارت..." class="search-input">
+                {% if current_search %}
+                <a href="{% url 'collab-list' %}" class="clear-search"><i class="ph ph-x"></i></a>
+                {% endif %}
+            </div>
+
+            <div class="sort-wrapper">
+                <i class="ph ph-funnel"></i>
+                <select name="status" class="sort-select" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>همه</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>در انتظار</option>
+                    <option value="reviewed" {% if current_status == 'reviewed' %}selected{% endif %}>بررسی شده</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="custom-table episode-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px; text-align: center;">وضعیت</th>
+                    <th>نام متقاضی</th>
+                    <th>تخصص / مهارت</th>
+                    <th>تاریخ درخواست</th>
+                    <th class="text-center">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in requests %}
+                <tr class="{% if not req.is_reviewed %}pending-row{% endif %}">
+                    <td style="text-align: center;">
+                        {% if req.is_reviewed %}
+                        <i class="ph ph-check-circle" style="color: #10b981; font-size: 1.2rem;" title="بررسی شده"></i>
+                        {% else %}
+                        <i class="ph ph-clock" style="color: #f59e0b; font-size: 1.2rem;" title="در انتظار بررسی"></i>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="applicant-info">
+                            <span class="applicant-name">{{ req.full_name }}</span>
+                            <span class="applicant-phone">{{ req.phone_number|default:"-" }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="skill-badge">{{ req.skill_set }}</span>
+                    </td>
+                    <td class="date-cell">{{ req.created_at|date:"Y/m/d" }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'collab-toggle' req.pk %}" class="btn-icon btn-toggle-status {% if req.is_reviewed %}reviewed{% endif %}" title="تغییر وضعیت">
+                                <i class="ph ph-check"></i>
+                            </a>
+
+                            <a href="{% url 'collab-detail' req.pk %}" class="btn-icon btn-edit" title="مشاهده رزومه">
+                                <i class="ph ph-read-cv-logo"></i>
+                            </a>
+                            <a href="{% url 'collab-delete' req.pk %}" class="btn-icon btn-delete" title="حذف">
+                                <i class="ph ph-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-state-row">
+                        <div class="empty-content">
+                            <i class="ph ph-folder-open"></i>
+                            <p>درخواست همکاری جدیدی ندارید.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

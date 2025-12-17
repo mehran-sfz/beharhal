@@ -1,0 +1,201 @@
+/* Header & Layout */
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+.title-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.2rem;
+    color: var(--text-dark);
+}
+.btn-with-icon {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    background-color: var(--primary);
+    color: white;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    transition: 0.2s;
+    font-size: 0.9rem;
+}
+.btn-with-icon:hover { opacity: 0.9; }
+
+/* Filter Section */
+.filter-section {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    background: #fcfcfc;
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+.search-form {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+.search-wrapper {
+    flex: 1;
+    position: relative;
+    min-width: 250px;
+}
+.search-input {
+    width: 100%;
+    padding: 12px 40px 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: inherit;
+    transition: 0.3s;
+    background: white;
+}
+.search-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-bg);
+}
+.search-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-gray);
+    font-size: 1.2rem;
+}
+.clear-search {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ef4444;
+    cursor: pointer;
+    font-size: 1.1rem;
+}
+
+.sort-wrapper { position: relative; }
+.sort-wrapper i {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-gray);
+    pointer-events: none;
+}
+.sort-select {
+    padding: 12px 35px 12px 15px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: inherit;
+    background: white;
+    cursor: pointer;
+    appearance: none;
+    min-width: 130px;
+}
+
+/* --- Table Styles (FIXED HERE) --- */
+.table-responsive {
+    overflow-x: auto;
+    width: 100%;
+}
+
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap; /* جلوگیری از شکستن متن */
+}
+
+.episode-table th {
+    background: #f8fafc;
+    color: var(--text-gray);
+    font-weight: 600;
+    font-size: 0.9rem;
+    /* این پدینگ باعث جدا شدن متن هدرها می‌شود */
+    padding: 15px 20px;
+    text-align: right; /* راست‌چین کردن هدرها */
+    border-bottom: 1px solid var(--border);
+}
+
+/* وسط چین کردن هدر "عملیات" */
+.episode-table th.text-center {
+    text-align: center;
+}
+
+.episode-table td {
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: var(--text-dark);
+}
+
+.title-cell { display: flex; align-items: center; gap: 12px; }
+.mini-cover {
+    width: 45px; height: 45px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+}
+.mini-cover-placeholder {
+    width: 45px; height: 45px;
+    background: var(--primary-bg);
+    color: var(--primary);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+}
+.episode-title { font-weight: 600; color: var(--text-dark); }
+.date-cell small { display: block; color: var(--text-gray); margin-top: 4px; font-size: 0.8rem; }
+
+/* Badges */
+.badge-rss { background: #e0e7ff; color: #4338ca; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px; font-weight: 600;}
+.badge-manual { background: #f3f4f6; color: var(--text-dark); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 4px;}
+.duration-tag { background: #f1f5f9; padding: 4px 8px; border-radius: 6px; font-family: monospace; font-size: 0.85rem; border: 1px solid var(--border); }
+
+/* Actions */
+.action-buttons { display: flex; justify-content: center; gap: 8px; }
+.btn-icon {
+    width: 35px; height: 35px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    transition: 0.2s;
+    font-size: 1.1rem;
+}
+.btn-edit { background: #e0e7ff; color: #4338ca; }
+.btn-edit:hover { background: #4338ca; color: white; }
+.btn-delete { background: #fee2e2; color: #991b1b; }
+.btn-delete:hover { background: #991b1b; color: white; }
+
+/* --- Empty State (FIXED HERE) --- */
+.empty-state-row td {
+    padding: 60px 20px !important;
+    text-align: center; /* این خط باعث وسط‌چین شدن محتوا در سلول می‌شود */
+}
+.empty-content {
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    justify-content: center;
+    gap: 15px; 
+    color: var(--text-gray);
+}
+.empty-content i { font-size: 3rem; opacity: 0.3; margin-bottom: 10px;}
+.empty-content p { font-size: 1.1rem; margin: 0; }
+
+/* Pagination */
+.pagination-container {
+    padding: 20px;
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    border-top: 1px solid var(--border);
+}
+.page-btn {
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    transition: 0.2s;
+}
+.page-btn:hover { border-color: var(--primary); color: var(--primary); }

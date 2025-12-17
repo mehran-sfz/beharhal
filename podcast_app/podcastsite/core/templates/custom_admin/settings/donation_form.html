@@ -1,0 +1,85 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_form.css' %}">
+<style>
+    .icon-preview-box { width: 80px; height: 80px; border-radius: 12px; border: 1px dashed var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 10px; background: #f8fafc; }
+    .icon-preview-box img { width: 100%; height: 100%; object-fit: contain; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 600px;">
+    <div class="card">
+        <div class="card-header">
+            <h3>{{ page_title }}</h3>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div style="padding: 25px;">
+                
+                <div class="form-group">
+                    <label>آیکون / لوگو</label>
+                    <div class="icon-preview-box" id="iconPreviewContainer">
+                        {% if object.icon %}
+                        <img src="{{ object.icon.url }}" id="iconPreview">
+                        {% else %}
+                        <i class="ph ph-image" style="font-size: 2rem; color: #cbd5e1;" id="iconPlaceholder"></i>
+                        <img id="iconPreview" style="display: none;">
+                        {% endif %}
+                    </div>
+                    {{ form.icon }}
+                </div>
+
+                <div class="form-group">
+                    <label>نام پلتفرم</label>
+                    {{ form.platform_name }}
+                </div>
+
+                <div class="form-group">
+                    <label>لینک پرداخت</label>
+                    {{ form.url }}
+                </div>
+
+                <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 20px;">
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}" style="margin:0; cursor: pointer;">نمایش در سایت</label>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'site-settings' %}" class="btn-cancel">انصراف</a>
+                <button type="submit" class="btn-submit">ذخیره</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Simple Icon Preview Script
+    const input = document.querySelector('input[type="file"]');
+    const img = document.getElementById('iconPreview');
+    const placeholder = document.getElementById('iconPlaceholder');
+
+    if(input) {
+        input.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    if(placeholder) placeholder.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+</script>
+{% endblock %}

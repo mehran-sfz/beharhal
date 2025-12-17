@@ -1,0 +1,114 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}داشبورد مدیریت{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <h2>👋 سلام، {{ request.user.username }}</h2>
+    <p>خلاصه وضعیت سایت شما در یک نگاه</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon purple"><i class="ph ph-microphone"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_episodes }}</h3>
+            <span>اپیزود منتشر شده</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="ph ph-article"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_posts }}</h3>
+            <span>مقاله در وبلاگ</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange"><i class="ph ph-envelope-open"></i></div>
+        <div class="stat-info">
+            <h3>{{ unread_feedback }}</h3>
+            <span>پیام جدید</span>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="ph ph-handshake"></i></div>
+        <div class="stat-info">
+            <h3>{{ pending_collabs }}</h3>
+            <span>درخواست همکاری</span>
+        </div>
+    </div>
+</div>
+
+<div class="content-grid">
+    <div class="main-column">
+        <div class="card">
+            <div class="card-header">
+                <span>📊 نمودار محتوا</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="contentChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>آخرین اپیزودها</span>
+            </div>
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>عنوان</th>
+                            <th>تاریخ</th>
+                            <th>مدت</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ep in recent_episodes %}
+                        <tr>
+                            <td>{{ ep.title }}</td>
+                            <td>{{ ep.published_date|date:"Y/m/d" }}</td>
+                            <td><span class="badge">{{ ep.duration }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" style="text-align:center; color:#999;">هنوز اپیزودی ندارید.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="side-column">
+        <div class="card">
+            <div class="card-header">
+                <span>💬 آخرین پیام‌ها</span>
+            </div>
+            <div class="feedback-list">
+                {% for msg in recent_feedbacks %}
+                <div class="feedback-item">
+                    <div class="feedback-header">
+                        <span class="sender">{{ msg.full_name }}</span>
+                        <span class="date">{{ msg.created_at|timesince }} پیش</span>
+                    </div>
+                    <p style="font-size:0.9rem; color:#555;">{{ msg.message|truncatechars:50 }}</p>
+                </div>
+                {% empty %}
+                <div style="padding:20px; text-align:center; color:#999;">پیام جدیدی ندارید</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ total_episodes|json_script:"episodes-count" }}
+{{ total_posts|json_script:"posts-count" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% endblock %}

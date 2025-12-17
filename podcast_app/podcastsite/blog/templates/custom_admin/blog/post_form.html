@@ -1,0 +1,208 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_form.css' %}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+
+<style>
+    /* --- Modern EasyMDE Overrides --- */
+    
+    /* 1. Toolbar Styling */
+    .editor-toolbar {
+        border: 1px solid var(--border) !important;
+        border-bottom: 1px solid #f1f5f9 !important; /* جداکننده نرم */
+        border-radius: 12px 12px 0 0 !important;
+        background-color: #f8fafc !important;
+        padding: 10px !important;
+        opacity: 1 !important;
+    }
+    
+    .editor-toolbar button {
+        color: var(--text-gray) !important;
+        border: 1px solid transparent !important;
+        border-radius: 6px !important;
+        transition: 0.2s !important;
+        margin-right: 2px !important;
+    }
+
+    .editor-toolbar button:hover, .editor-toolbar button.active {
+        background: white !important;
+        border-color: var(--border) !important;
+        color: var(--primary) !important;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    /* خط جداکننده بین دکمه‌ها */
+    .editor-toolbar i.separator {
+        border-left: 1px solid #cbd5e1 !important;
+        border-right: none !important;
+        margin: 0 8px !important;
+    }
+
+    /* 2. Content Area (CodeMirror) */
+    .CodeMirror {
+        border: 1px solid var(--border) !important;
+        border-top: none !important;
+        border-radius: 0 0 12px 12px !important;
+        background: white !important;
+        color: var(--text-dark) !important;
+        
+        /* Font Settings */
+        font-family: 'Vazirmatn', monospace !important; /* فونت وزیر برای متن */
+        font-size: 1rem !important;
+        line-height: 1.8 !important;
+        padding: 15px !important;
+
+        /* RTL Settings */
+        direction: rtl !important;
+        text-align: right !important;
+    }
+
+    /* 3. FIX FULLSCREEN BUG */
+    /* این بخش خیلی مهم است: بالاتر بردن z-index از سایدبار */
+    .editor-toolbar.fullscreen,
+    .CodeMirror-fullscreen {
+        z-index: 9999 !important; /* بالاتر از سایدبار */
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+    }
+    
+    .editor-toolbar.fullscreen {
+        border-radius: 0 !important; /* در حالت تمام صفحه گوشه‌ها تیز شوند */
+    }
+
+    /* 4. Preview Mode Styling */
+    .editor-preview {
+        background: #fff !important;
+        font-family: 'Vazirmatn', sans-serif !important;
+        padding: 20px !important;
+        line-height: 1.8;
+    }
+    
+    /* مخفی کردن دکمه راهنما (Side-by-side گاهی با RTL باگ دارد، ساده‌اش می‌کنیم) */
+    .fa-question-circle { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 1200px;">
+    <div class="card">
+        <div class="card-header">
+            <h3>{{ page_title }}</h3>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="main-form">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <div class="form-inputs">
+                    <div class="form-group">
+                        <label>{{ form.title.label }}</label>
+                        {{ form.title }}
+                    </div>
+                    <div class="form-group">
+                        <label>{{ form.slug.label }}</label>
+                        {{ form.slug }}
+                        <small class="help-text">لینک یکتا برای این پست (انگلیسی وارد کنید)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>{{ form.content.label }}</label>
+                        <textarea name="content" class="markdown-editor">{{ form.content.value|default_if_none:"" }}</textarea>
+                    </div>
+                </div>
+
+                <div class="sidebar-inputs">
+                    <div class="preview-column" style="margin-bottom: 20px;">
+                        <label>تصویر شاخص</label>
+                        <div class="image-preview-box" id="imagePreviewBox">
+                            {% if object.cover_image %}
+                            <img src="{{ object.cover_image.url }}" id="coverPreview">
+                            {% else %}
+                            <i class="ph ph-image placeholder-icon"></i>
+                            <img id="coverPreview" style="display: none;">
+                            {% endif %}
+                        </div>
+                        <div class="file-input-wrapper">
+                            {{ form.cover_image }}
+                        </div>
+                    </div>
+
+                    <div class="card" style="padding: 15px; background: #f8fafc; box-shadow: none; border: 1px solid var(--border);">
+                        <div class="form-group">
+                            <label>نویسنده</label>
+                            {{ form.author }}
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 15px;">
+                            {{ form.is_published }}
+                            <label for="{{ form.is_published.id_for_label }}" style="margin:0; cursor: pointer;">انتشار در سایت؟</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'blog-list' %}" class="btn-cancel">انصراف</a>
+                <button type="submit" class="btn-submit">
+                    <i class="ph ph-check"></i>
+                    ذخیره مقاله
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const easyMDE = new EasyMDE({
+            element: document.querySelector('.markdown-editor'),
+            spellChecker: false,
+            minHeight: "300px",
+            placeholder: "متن مقاله را اینجا بنویسید...",
+            direction: "rtl", // تنظیم جهت داخلی
+            
+            // تنظیمات تولبار (تمیزتر شده)
+            toolbar: [
+                "bold", "italic", "heading", "|", 
+                "quote", "unordered-list", "ordered-list", "|", 
+                "link", "image", "|", 
+                "preview", "fullscreen" // ساید بای ساید رو حذف کردم چون تو موبایل باگ میده
+            ],
+            status: ["lines", "words"]
+        });
+
+        // Image Preview Logic
+        const fileInput = document.querySelector('input[type="file"]');
+        const previewImg = document.getElementById('coverPreview');
+        const placeholder = document.querySelector('.placeholder-icon');
+
+        if(fileInput) {
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImg.src = e.target.result;
+                        previewImg.style.display = 'block';
+                        if(placeholder) placeholder.style.display = 'none';
+                        // حذف بوردر دش وقتی عکس انتخاب شد
+                        document.getElementById('imagePreviewBox').style.border = 'none';
+                    }
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

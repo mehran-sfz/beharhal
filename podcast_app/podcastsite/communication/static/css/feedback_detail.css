@@ -1,0 +1,165 @@
+/* static/css/feedback_detail.css */
+
+.message-container {
+    max-width: 800px;
+    margin: 0 auto;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Header --- */
+.msg-header {
+    background: #f8fafc;
+    padding: 25px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap; /* اجازه شکستن خط در موبایل */
+    gap: 15px;
+}
+
+.sender-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-avatar {
+    width: 50px; height: 50px;
+    background: #e0e7ff;
+    color: var(--primary);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.meta-info h4 {
+    margin: 0 0 5px 0;
+    font-size: 1.1rem;
+    color: var(--text-dark);
+}
+
+.meta-info span {
+    color: var(--text-gray);
+    font-size: 0.9rem;
+    display: block;
+}
+
+.date-badge {
+    background: white;
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--text-gray);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* --- Body --- */
+.msg-body {
+    padding: 30px;
+    line-height: 1.8;
+    font-size: 1rem;
+    color: var(--text-dark);
+    white-space: pre-wrap; /* حفظ فاصله‌ها و اینترهای پیام کاربر */
+    min-height: 150px;
+}
+
+/* --- Footer --- */
+.msg-footer {
+    padding: 20px 30px;
+    border-top: 1px solid var(--border);
+    background: #fcfcfc;
+    display: flex;
+    justify-content: flex-end; /* دکمه‌ها سمت چپ */
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.btn-action {
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: 0.2s;
+    text-decoration: none;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.btn-back {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--text-dark);
+}
+.btn-back:hover { background: #f1f5f9; }
+
+.btn-reply {
+    background: var(--primary);
+    color: white;
+    border: 1px solid var(--primary);
+}
+.btn-reply:hover { opacity: 0.9; }
+
+.btn-delete {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fee2e2;
+    margin-right: auto; /* هل دادن دکمه حذف به سمت راست (در فارسی) */
+}
+.btn-delete:hover { background: #fca5a5; }
+
+/* --- Mobile Responsive --- */
+@media (max-width: 600px) {
+    .msg-header {
+        flex-direction: column;
+        align-items: flex-start; /* چیدمان ستونی */
+    }
+    
+    .date-badge {
+        width: 100%;
+        justify-content: center;
+        background: #f1f5f9;
+        border: none;
+    }
+
+    .msg-footer {
+        flex-direction: column; /* دکمه‌ها زیر هم */
+    }
+
+    .btn-action {
+        width: 100%; /* دکمه‌ها تمام عرض */
+    }
+
+    /* ترتیب دکمه‌ها در موبایل: پاسخ اول، بعد بازگشت، بعد حذف */
+    .btn-reply { order: 1; }
+    .btn-back { order: 2; }
+    .btn-delete { 
+        order: 3; 
+        margin-right: 0; 
+        margin-top: 10px; 
+    }
+}

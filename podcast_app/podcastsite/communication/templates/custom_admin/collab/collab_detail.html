@@ -1,0 +1,81 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}جزئیات درخواست{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/collab_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="collab-container">
+    <div class="collab-card">
+        <div class="collab-header">
+            <div class="header-left">
+                <div class="avatar-circle">
+                    {{ req.full_name|first|upper }}
+                </div>
+                <div>
+                    <h2>{{ req.full_name }}</h2>
+                    <span class="skill-tag">{{ req.skill_set }}</span>
+                </div>
+            </div>
+            <div class="header-right">
+                {% if req.is_reviewed %}
+                <span class="status-pill reviewed">بررسی شده</span>
+                {% else %}
+                <span class="status-pill pending">در انتظار بررسی</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-item">
+                <i class="ph ph-envelope"></i>
+                <div class="info">
+                    <label>ایمیل</label>
+                    <a href="mailto:{{ req.email }}">{{ req.email }}</a>
+                </div>
+            </div>
+            <div class="contact-item">
+                <i class="ph ph-phone"></i>
+                <div class="info">
+                    <label>شماره تماس</label>
+                    <a href="tel:{{ req.phone_number }}">{{ req.phone_number|default:"---" }}</a>
+                </div>
+            </div>
+            <div class="contact-item full-width">
+                <i class="ph ph-link"></i>
+                <div class="info">
+                    <label>لینک نمونه‌کار / رزومه</label>
+                    {% if req.portfolio_link %}
+                    <a href="{{ req.portfolio_link }}" target="_blank" class="portfolio-link">{{ req.portfolio_link }}</a>
+                    {% else %}
+                    <span class="no-link">بدون لینک</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="collab-body">
+            <label>توضیحات متقاضی:</label>
+            <p>{{ req.message }}</p>
+        </div>
+
+        <div class="collab-footer">
+            <a href="{% url 'collab-delete' req.pk %}" class="btn-action btn-delete">
+                <i class="ph ph-trash"></i> حذف درخواست
+            </a>
+            
+            <div class="footer-right">
+                <a href="{% url 'collab-list' %}" class="btn-action btn-back">بازگشت</a>
+                {% if not req.is_reviewed %}
+                <a href="{% url 'collab-toggle' req.pk %}" class="btn-action btn-approve">
+                    <i class="ph ph-check"></i> علامت به عنوان بررسی شده
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

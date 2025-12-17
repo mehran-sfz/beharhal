@@ -1,0 +1,90 @@
+.form-container { max-width: 1000px; margin: 0 auto; }
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr; /* Inputs take 2/3, Preview takes 1/3 */
+    gap: 30px;
+    padding: 30px;
+}
+
+@media (max-width: 768px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .preview-column { order: -1; } /* On mobile, show image first */
+}
+
+/* Inputs styling */
+.form-group { margin-bottom: 20px; }
+.form-group label {
+    display: block; margin-bottom: 8px; font-weight: 500; font-size: 0.95rem;
+}
+.form-control, input[type="text"], input[type="url"], textarea, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    transition: 0.2s;
+    background: white;
+}
+.form-control:focus, input:focus, textarea:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-bg);
+}
+
+.help-text { color: var(--text-gray); font-size: 0.8rem; margin-top: 5px; display: block; }
+.error-text { color: #ef4444; font-size: 0.85rem; margin-top: 5px; }
+
+/* Preview Column */
+.preview-column {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    height: fit-content;
+    text-align: center;
+}
+.image-preview-box {
+    width: 100%;
+    aspect-ratio: 1/1;
+    background: #e2e8f0;
+    border-radius: 12px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    border: 2px dashed #cbd5e1;
+}
+.image-preview-box img {
+    width: 100%; height: 100%; object-fit: cover;
+}
+.placeholder-icon { font-size: 3rem; color: #94a3b8; }
+.preview-hint { font-size: 0.8rem; color: var(--text-gray); margin-top: 10px; }
+
+/* Actions */
+.form-actions {
+    padding: 20px 30px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    align-items: center;
+}
+.btn-submit {
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+    font-family: inherit;
+    transition: 0.2s;
+}
+.btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-cancel { color: var(--text-gray); padding: 10px 15px; transition: 0.2s; }
+.btn-cancel:hover { color: var(--text-dark); }

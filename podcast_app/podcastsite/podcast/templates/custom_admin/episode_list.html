@@ -1,0 +1,116 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}مدیریت اپیزودها{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header list-header">
+        <h3 class="title-with-icon"><i class="ph ph-microphone-stage"></i> لیست اپیزودها</h3>
+        <a href="{% url 'episode-add' %}" class="btn-primary btn-with-icon">
+            <i class="ph ph-plus-circle"></i>
+            اپیزود جدید
+        </a>
+    </div>
+
+    <div class="filter-section">
+        <form method="get" class="search-form">
+            <div class="search-wrapper">
+                <i class="ph ph-magnifying-glass search-icon"></i>
+                <input type="text" name="q" value="{{ current_search }}" placeholder="جستجو در عنوان یا توضیحات..." class="search-input">
+                {% if current_search %}
+                <a href="{% url 'episode-list' %}" class="clear-search" title="پاک کردن جستجو">
+                    <i class="ph ph-x"></i>
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="sort-wrapper">
+                <i class="ph ph-sort-ascending"></i>
+                <select name="sort" class="sort-select" onchange="this.form.submit()">
+                    <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>جدیدترین</option>
+                    <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>قدیمی‌ترین</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="custom-table episode-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>عنوان اپیزود</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ انتشار</th>
+                    <th>مدت زمان</th>
+                    <th class="text-center">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for episode in episodes %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td class="title-cell">
+                        {% if episode.cover_image_url %}
+                        <img src="{{ episode.cover_image_url }}" alt="cover" class="mini-cover">
+                        {% else %}
+                        <div class="mini-cover-placeholder"><i class="ph ph-music-note"></i></div>
+                        {% endif %}
+                        <span class="episode-title">{{ episode.title }}</span>
+                    </td>
+                    <td>
+                        {% if episode.guid %}
+                        <span class="badge badge-rss"><i class="ph ph-rss"></i> RSS</span>
+                        {% else %}
+                        <span class="badge badge-manual"><i class="ph ph-pencil"></i> دستی</span>
+                        {% endif %}
+                    </td>
+                    <td class="date-cell">{{ episode.published_date|date:"Y/m/d" }} <small>{{ episode.published_date|date:"H:i" }}</small></td>
+                    <td><span class="duration-tag">{{ episode.duration }}</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'episode-edit' episode.pk %}" class="btn-icon btn-edit" title="ویرایش">
+                                <i class="ph ph-pencil-simple"></i>
+                            </a>
+                            <a href="{% url 'episode-delete' episode.pk %}" class="btn-icon btn-delete" title="حذف">
+                                <i class="ph ph-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state-row">
+                        <div class="empty-content">
+                            <i class="ph ph-magnifying-glass"></i>
+                            <p>هیچ اپیزودی یافت نشد.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="pagination-container">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ current_search }}&sort={{ current_sort }}" class="page-btn">قبلی</a>
+        {% endif %}
+        <span class="page-info">صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}&q={{ current_search }}&sort={{ current_sort }}" class="page-btn">بعدی</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/episode_list.js' %}"></script>
+{% endblock %}

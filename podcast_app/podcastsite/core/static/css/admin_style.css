@@ -1,0 +1,360 @@
+/* =========================================
+   1. VARIABLES & THEME CONFIGURATION
+   ========================================= */
+:root {
+    /* Color Palette */
+    --primary: #6366f1;       /* Indigo-500 */
+    --primary-bg: #e0e7ff;    /* Indigo-100 */
+    --primary-hover: #4f46e5; /* Indigo-600 */
+    
+    --bg-body: #f1f5f9;       /* Slate-100 */
+    --white: #ffffff;
+    
+    --text-dark: #0f172a;     /* Slate-900 */
+    --text-muted: #64748b;    /* Slate-500 */
+    
+    --border: #e2e8f0;        /* Slate-200 */
+    
+    --danger: #ef4444;
+    --danger-bg: #fee2e2;
+    --success: #10b981;
+    --success-bg: #d1fae5;
+    
+    /* Dimensions */
+    --sidebar-w: 260px;
+    --header-h: 70px;
+    
+    /* UI Properties */
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --radius: 12px;
+}
+
+/* =========================================
+   2. RESET & BASE TYPOGRAPHY
+   ========================================= */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    outline: none;
+}
+
+body {
+    font-family: 'Vazirmatn', sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-dark);
+    direction: rtl;
+    text-align: right;
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; transition: 0.2s; }
+ul { list-style: none; }
+
+/* =========================================
+   3. LAYOUT ARCHITECTURE
+   ========================================= */
+
+/* Main Wrapper */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar: Fixed position on the right */
+.sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: var(--sidebar-w);
+    background: var(--white);
+    border-left: 1px solid var(--border);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease-in-out;
+}
+
+/* Main Content: Pushed to the left */
+.main-content {
+    margin-right: var(--sidebar-w);
+    width: auto;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    transition: margin-right 0.3s ease-in-out;
+}
+
+/* =========================================
+   4. SIDEBAR COMPONENTS
+   ========================================= */
+.sidebar-header {
+    height: var(--header-h);
+    min-height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--border);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 1.2rem;
+}
+
+.sidebar-nav {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 15px;
+    border-radius: var(--radius);
+    color: var(--text-dark);
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.nav-link i {
+    font-size: 1.4rem;
+    margin-left: 12px;
+    color: var(--text-muted);
+    transition: 0.2s;
+}
+
+.nav-link:hover, .nav-link.active {
+    background-color: var(--primary-bg);
+    color: var(--primary);
+}
+
+.nav-link:hover i, .nav-link.active i {
+    color: var(--primary);
+}
+
+.nav-link .badge {
+    margin-right: auto;
+    background: var(--danger);
+    color: white;
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.section-title {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin: 25px 0 10px 0;
+    padding-right: 10px;
+    font-weight: 700;
+    opacity: 0.8;
+}
+
+.sidebar-footer {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+    background: #fafafa;
+}
+
+.logout-btn {
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.logout-btn:hover { opacity: 0.8; }
+
+/* =========================================
+   5. TOP HEADER & CONTENT
+   ========================================= */
+.top-header {
+    height: var(--header-h);
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-right: auto;
+}
+
+.avatar-placeholder {
+    width: 40px; height: 40px;
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(99, 102, 241, 0.3);
+}
+
+.content-wrapper {
+    padding: 30px;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* =========================================
+   6. GLOBAL UI COMPONENTS (FIXED)
+   ========================================= */
+
+/* --- Inputs --- */
+input[type="text"], input[type="email"], input[type="password"],
+input[type="url"], input[type="number"], input[type="search"],
+textarea, select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.95rem;
+    background-color: #fff;
+    transition: all 0.2s;
+    box-sizing: border-box;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+/* --- Search Bar Fix (RTL Icon Issue) --- */
+.search-wrapper {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+/* آیکون جستجو */
+.search-wrapper i {
+    position: absolute;
+    right: 15px; /* قرارگیری در راست */
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    pointer-events: none; /* کلیک روی آیکون باعث فوکوس اینپوت شود */
+    z-index: 10;
+}
+
+/* اینپوت جستجو - اصلاح پدینگ */
+.search-wrapper input {
+    /* فضای خالی سمت راست بیشتر شود تا متن زیر آیکون نرود */
+    padding-right: 45px !important; 
+    padding-left: 15px;
+}
+
+/* --- Cards --- */
+.card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 25px;
+    overflow: hidden;
+}
+
+.card-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    font-weight: bold;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* --- Buttons --- */
+.btn-primary {
+    background: var(--primary);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.btn-primary:hover { background: var(--primary-hover); }
+
+/* --- Alerts --- */
+.messages-container { padding: 20px 30px 0 30px; }
+.alert {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.alert-success { background: var(--success-bg); color: #064e3b; border: 1px solid #a7f3d0; }
+.alert-error { background: var(--danger-bg); color: #7f1d1d; border: 1px solid #fecaca; }
+
+.close-alert { cursor: pointer; opacity: 0.6; }
+.close-alert:hover { opacity: 1; }
+
+/* =========================================
+   7. RESPONSIVE DESIGN (Mobile)
+   ========================================= */
+@media (max-width: 992px) {
+    .sidebar {
+        transform: translateX(100%);
+        right: 0;
+        box-shadow: none;
+    }
+    
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: -5px 0 20px rgba(0,0,0,0.15);
+    }
+
+    .main-content {
+        margin-right: 0;
+        width: 100%;
+    }
+
+    .top-header { padding: 0 20px; }
+    .content-wrapper { padding: 20px; }
+
+    .toggle-btn {
+        display: block;
+        font-size: 1.8rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-muted);
+    }
+    
+    .overlay {
+        display: none;
+        position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+        background: rgba(0,0,0,0.5);
+        backdrop-filter: blur(2px);
+        z-index: 45;
+    }
+    .overlay.show { display: block; }
+}
+
+@media (min-width: 993px) {
+    .toggle-btn { display: none; }
+    .overlay { display: none !important; }
+}

@@ -1,0 +1,112 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}مدیریت وبلاگ{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_list.css' %}"> <link rel="stylesheet" href="{% static 'css/blog_list.css' %}"> {% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header list-header">
+        <h3 class="title-with-icon"><i class="ph ph-article"></i> مقالات وبلاگ</h3>
+        <a href="{% url 'blog-add' %}" class="btn-primary btn-with-icon">
+            <i class="ph ph-plus-circle"></i>
+            مقاله جدید
+        </a>
+    </div>
+
+    <div class="filter-section">
+        <form method="get" class="search-form">
+            <div class="search-wrapper">
+                <i class="ph ph-magnifying-glass search-icon"></i>
+                <input type="text" name="q" value="{{ current_search }}" placeholder="جستجو در عنوان یا متن..." class="search-input">
+                {% if current_search %}
+                <a href="{% url 'blog-list' %}" class="clear-search"><i class="ph ph-x"></i></a>
+                {% endif %}
+            </div>
+
+            <div class="sort-wrapper">
+                <i class="ph ph-funnel"></i>
+                <select name="status" class="sort-select" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>همه وضعیت‌ها</option>
+                    <option value="published" {% if current_status == 'published' %}selected{% endif %}>منتشر شده</option>
+                    <option value="draft" {% if current_status == 'draft' %}selected{% endif %}>پیش‌نویس</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="custom-table episode-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>عنوان مقاله</th>
+                    <th>نویسنده</th>
+                    <th>وضعیت</th>
+                    <th>تاریخ انتشار</th>
+                    <th class="text-center">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for post in posts %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td class="title-cell">
+                        {% if post.cover_image %}
+                        <img src="{{ post.cover_image.url }}" class="mini-cover">
+                        {% else %}
+                        <div class="mini-cover-placeholder"><i class="ph ph-image"></i></div>
+                        {% endif %}
+                        <span class="episode-title">{{ post.title }}</span>
+                    </td>
+                    <td>
+                        {% if post.author %}
+                        <span class="author-badge">{{ post.author.full_name }}</span>
+                        {% else %}
+                        <span class="text-gray">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if post.is_published %}
+                        <span class="status-badge published">منتشر شده</span>
+                        {% else %}
+                        <span class="status-badge draft">پیش‌نویس</span>
+                        {% endif %}
+                    </td>
+                    <td class="date-cell">{{ post.published_at|date:"Y/m/d" }}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'blog-toggle-status' post.pk %}" class="btn-icon btn-toggle {% if post.is_published %}active{% endif %}" title="تغییر وضعیت">
+                                {% if post.is_published %}
+                                <i class="ph ph-eye"></i>
+                                {% else %}
+                                <i class="ph ph-eye-slash"></i>
+                                {% endif %}
+                            </a>
+                            
+                            <a href="{% url 'blog-edit' post.pk %}" class="btn-icon btn-edit" title="ویرایش">
+                                <i class="ph ph-pencil-simple"></i>
+                            </a>
+                            <a href="{% url 'blog-delete' post.pk %}" class="btn-icon btn-delete" title="حذف">
+                                <i class="ph ph-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="empty-state-row">
+                        <div class="empty-content">
+                            <i class="ph ph-article"></i>
+                            <p>هیچ مقاله‌ای یافت نشد.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

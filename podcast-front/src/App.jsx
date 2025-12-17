@@ -1,0 +1,27 @@
+// src/App.jsx
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import Home from './pages/Home';
+import Episodes from './pages/Episodes';
+import Blog from './pages/Blog';
+import { AudioProvider } from './context/AudioContext';
+import GlobalPlayer from './components/GlobalPlayer';
+import BlogPost from './pages/BlogPost';
+
+function App() {
+  return (
+    <AudioProvider>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/episodes" element={<Episodes />} />
+          <Route path="/blog" element={<Blog />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
+        </Routes>
+        
+        {/* پلیر سراسری همیشه پایین صفحه هست */}
+        <GlobalPlayer /> 
+    </AudioProvider>
+  );
+}
+
+export default App;

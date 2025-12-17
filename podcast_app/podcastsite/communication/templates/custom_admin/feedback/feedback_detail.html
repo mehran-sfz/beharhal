@@ -1,0 +1,44 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}جزئیات پیام{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/feedback_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="message-container">
+    <div class="msg-card">
+        <div class="msg-header">
+            <div class="sender-profile">
+                <div class="user-avatar">
+                    {{ feedback.full_name|first|upper }}
+                </div>
+                <div class="meta-info">
+                    <h4>{{ feedback.full_name }}</h4>
+                    <span>{{ feedback.email }}</span>
+                </div>
+            </div>
+            
+            <div class="date-badge">
+                <i class="ph ph-calendar-blank"></i>
+                {{ feedback.created_at|date:"Y/m/d - H:i" }}
+            </div>
+        </div>
+
+        <div class="msg-body">{{ feedback.message }}</div>
+
+        <div class="msg-footer">
+            <a href="{% url 'feedback-delete' feedback.pk %}" class="btn-action btn-delete">
+                <i class="ph ph-trash"></i> حذف
+            </a>
+
+            <a href="{% url 'feedback-list' %}" class="btn-action btn-back">بازگشت</a>
+            <a href="mailto:{{ feedback.email }}" class="btn-action btn-reply">
+                <i class="ph ph-arrow-bend-up-left"></i> پاسخ ایمیلی
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

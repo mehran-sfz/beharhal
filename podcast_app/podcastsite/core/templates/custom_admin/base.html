@@ -1,0 +1,148 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}پنل مدیریت پادکست{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <link rel="stylesheet" href="{% static 'css/admin_style.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="admin-wrapper">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h3>🎙️ ادمین پادکست</h3>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                            <i class="ph ph-squares-four"></i>
+                            <span>داشبورد</span>
+                        </a>
+                    </li>
+
+                    <li class="section-title">محتوا</li>
+                    
+                    <li>
+                        <a href="{% url 'episode-list' %}" class="nav-link {% if 'episode' in request.path or 'podcast' in request.path %}active{% endif %}">
+                            <i class="ph ph-microphone"></i>
+                            <span>اپیزودها</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'blog-list' %}" class="nav-link {% if 'blog' in request.path %}active{% endif %}">
+                            <i class="ph ph-article"></i>
+                            <span>پست‌های بلاگ</span>
+                        </a>
+                    </li>
+                    
+                    <li class="section-title">تعاملات</li>
+                    
+                    <li>
+                        <a href="{% url 'feedback-list' %}" class="nav-link {% if 'feedback' in request.path %}active{% endif %}">
+                            <i class="ph ph-envelope-simple"></i>
+                            <span>فیدبک‌ها</span>
+                            {% if unread_feedback_count %}
+                                <span class="badge">{{ unread_feedback_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'collab-list' %}" class="nav-link {% if 'collab' in request.path %}active{% endif %}">
+                            <i class="ph ph-handshake"></i>
+                            <span>درخواست همکاری</span>
+                        </a>
+                    </li>
+
+                    <li class="section-title">تنظیمات</li>
+                    
+                    <li>
+                        <a href="{% url 'person-list' %}" class="nav-link {% if 'people' in request.path %}active{% endif %}">
+                            <i class="ph ph-users"></i>
+                            <span>مدیریت افراد</span>
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="{% url 'site-settings' %}" class="nav-link {% if 'settings' in request.path %}active{% endif %}">
+                            <i class="ph ph-gear"></i>
+                            <span>تنظیمات سایت</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'site-images' %}" class="nav-link {% if 'settings/images' in request.path %}active{% endif %}">
+                            <i class="ph ph-image"></i>
+                            <span>تصاویر سایت</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'admin:index' %}" class="nav-link">
+                            <i class="ph ph-shield-checkered"></i>
+                            <span>ادمین پیش‌فرض</span>
+                        </a>
+                    </li>
+
+
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <form action="{% url 'logout' %}" method="post" style="width: 100%;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn" style="background:none; border:none; width:100%; text-align:right; font-family:inherit; cursor:pointer;">
+                        <i class="ph ph-sign-out"></i>
+                        <span>خروج</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <button id="sidebarToggle" class="toggle-btn">
+                    <i class="ph ph-list"></i>
+                </button>
+                
+                <div class="header-right">
+                    <span class="user-name">سلام، {{ request.user.username|default:"کاربر" }}</span>
+                    <div class="avatar-placeholder">{{ request.user.username|first|upper|default:"U" }}</div>
+                </div>
+            </header>
+
+            {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                    <span class="close-alert">&times;</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="content-wrapper">
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+        
+        <div class="overlay" id="overlay"></div>
+    </div>
+
+    <script src="{% static 'js/admin_script.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

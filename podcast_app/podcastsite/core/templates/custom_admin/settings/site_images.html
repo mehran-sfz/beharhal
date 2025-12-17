@@ -1,0 +1,135 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Grid Layout for Images */
+    .images-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 25px;
+        padding: 25px;
+    }
+
+    /* Image Card Style */
+    .img-upload-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        transition: 0.2s;
+    }
+    .img-upload-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+
+    .img-label { font-weight: bold; font-size: 0.9rem; margin-bottom: 10px; color: var(--text-dark); min-height: 40px; display: flex; align-items: center; justify-content: center;}
+
+    /* Preview Box */
+    .preview-box {
+        width: 100%;
+        aspect-ratio: 1/1; /* مربع */
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 15px;
+        position: relative;
+        display: flex; align-items: center; justify-content: center;
+    }
+    
+    .preview-box img { width: 100%; height: 100%; object-fit: contain; display: none; }
+    .preview-box i { font-size: 2.5rem; color: #cbd5e1; }
+    
+    /* نمایش عکس اگر از قبل وجود دارد */
+    .preview-box.has-image { border: none; }
+    .preview-box.has-image img { display: block; }
+    .preview-box.has-image i { display: none; }
+
+    /* File Input Styling */
+    .custom-file-input { font-size: 0.8rem; width: 100%; }
+    
+    .help-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 5px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 1200px;">
+    <div class="card">
+        <div class="card-header">
+            <h3><i class="ph ph-image"></i> {{ page_title }}</h3>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="images-grid">
+                {% for field in form %}
+                <div class="img-upload-card">
+                    <label class="img-label">{{ field.label }}</label>
+                    
+                    <div class="preview-box {% if field.value %}has-image{% endif %}" id="preview-{{ field.name }}">
+                        {% if field.value %}
+                        <img src="{{ field.value.url }}">
+                        {% else %}
+                        <img src="">
+                        {% endif %}
+                        <i class="ph ph-image"></i>
+                    </div>
+
+                    <div class="file-wrapper">
+                        {{ field }}
+                    </div>
+                    
+                    {% if field.help_text %}
+                    <div class="help-text">{{ field.help_text }}</div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="form-actions" style="background: #f8fafc; padding: 20px; border-top: 1px solid var(--border); text-align: left;">
+                <button type="submit" class="btn-primary">
+                    <i class="ph ph-floppy-disk"></i> ذخیره تمام تصاویر
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // این اسکریپت به طور خودکار تمام اینپوت‌های فایل را پیدا می‌کند و پیش‌نمایش می‌سازد
+        const cards = document.querySelectorAll('.img-upload-card');
+
+        cards.forEach(card => {
+            const input = card.querySelector('input[type="file"]');
+            const previewBox = card.querySelector('.preview-box');
+            const img = previewBox.querySelector('img');
+            const icon = previewBox.querySelector('i');
+
+            if (input) {
+                input.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            img.src = e.target.result;
+                            img.style.display = 'block';
+                            icon.style.display = 'none';
+                            previewBox.style.border = 'none'; // حذف خط چین
+                        }
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="form-container" style="max-width: 900px;">
+    <div class="card">
+        <div class="card-header">
+            <h3>{{ page_title }}</h3>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="main-form">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <div class="form-inputs">
+                    <div class="form-group">
+                        <label>نام کامل</label>
+                        {{ form.full_name }}
+                    </div>
+                    <div class="form-group">
+                        <label>نقش (Role)</label>
+                        {{ form.role }}
+                    </div>
+                    <div class="form-group">
+                        <label>بیوگرافی کوتاه</label>
+                        {{ form.bio }}
+                    </div>
+
+                    <div class="card" style="padding: 15px; margin-top: 20px; border: 1px solid var(--border); box-shadow:none;">
+                        <h4 style="font-size: 0.9rem; margin-bottom: 15px; color: var(--text-gray);">شبکه‌های اجتماعی (اختیاری)</h4>
+                        
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            {{ form.instagram_url }}
+                        </div>
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            {{ form.twitter_url }}
+                        </div>
+                        <div class="form-group" style="margin-bottom: 10px;">
+                            {{ form.linkedin_url }}
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            {{ form.website_url }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-inputs">
+                    <div class="preview-column">
+                        <label>تصویر پروفایل (Avatar)</label>
+                        <div class="image-preview-box" id="avatarPreviewBox" style="border-radius: 50%; aspect-ratio: 1/1; width: 150px; margin: 20px auto;">
+                            {% if object.avatar %}
+                            <img src="{{ object.avatar.url }}" id="coverPreview" style="border-radius: 50%;">
+                            {% else %}
+                            <i class="ph ph-user placeholder-icon"></i>
+                            <img id="coverPreview" style="display: none; border-radius: 50%;">
+                            {% endif %}
+                        </div>
+                        <div class="file-input-wrapper" style="text-align: center;">
+                            {{ form.avatar }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'person-list' %}" class="btn-cancel">انصراف</a>
+                <button type="submit" class="btn-submit">ذخیره شخص</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Reuse the generic image preview logic
+    const fileInput = document.querySelector('input[type="file"]');
+    const previewImg = document.getElementById('coverPreview');
+    const placeholder = document.querySelector('.placeholder-icon');
+
+    if(fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewImg.style.display = 'block';
+                    if(placeholder) placeholder.style.display = 'none';
+                    document.getElementById('avatarPreviewBox').style.border = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}صندوق پیام‌ها{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_list.css' %}">
+<link rel="stylesheet" href="{% static 'css/feedback_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header list-header">
+        <h3 class="title-with-icon">
+            <i class="ph ph-envelope-open"></i> صندوق پیام‌ها
+            {% if unread_count > 0 %}
+            <span style="background: #ef4444; color: white; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; margin-right: 10px; display: inline-flex; align-items: center;">{{ unread_count }} جدید</span>
+            {% endif %}
+        </h3>
+    </div>
+
+    <div class="filter-section">
+        <form method="get" class="search-form">
+            <div class="search-wrapper">
+                <i class="ph ph-magnifying-glass search-icon"></i>
+                <input type="text" name="q" value="{{ current_search }}" placeholder="جستجو نام یا ایمیل..." class="search-input">
+                {% if current_search %}
+                <a href="{% url 'feedback-list' %}" class="clear-search"><i class="ph ph-x"></i></a>
+                {% endif %}
+            </div>
+
+            <div class="sort-wrapper">
+                <i class="ph ph-funnel"></i>
+                <select name="status" class="sort-select" onchange="this.form.submit()">
+                    <option value="all" {% if current_status == 'all' %}selected{% endif %}>همه پیام‌ها</option>
+                    <option value="unread" {% if current_status == 'unread' %}selected{% endif %}>خوانده نشده</option>
+                    <option value="read" {% if current_status == 'read' %}selected{% endif %}>خوانده شده</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="custom-table episode-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px; text-align: center;">وضعیت</th>
+                    <th>فرستنده</th>
+                    <th>خلاصه پیام</th>
+                    <th>تاریخ ارسال</th>
+                    <th class="text-center">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for feedback in feedbacks %}
+                <tr class="{% if not feedback.is_read %}unread-row{% endif %}">
+                    <td style="text-align: center;">
+                        <span class="status-dot {% if not feedback.is_read %}unread{% endif %}" 
+                              title="{% if feedback.is_read %}خوانده شده{% else %}خوانده نشده{% endif %}">
+                        </span>
+                    </td>
+                    <td>
+                        <div class="sender-info">
+                            <span>{{ feedback.full_name }}</span>
+                            <span class="sender-email">{{ feedback.email }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="msg-preview">{{ feedback.message }}</div>
+                    </td>
+                    <td class="date-cell">{{ feedback.created_at|date:"Y/m/d" }} <small>{{ feedback.created_at|date:"H:i" }}</small></td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'feedback-toggle' feedback.pk %}" class="btn-icon btn-toggle-read" title="تغییر وضعیت">
+                                {% if feedback.is_read %}
+                                <i class="ph ph-envelope-open"></i>
+                                {% else %}
+                                <i class="ph ph-envelope-simple" style="color: #ef4444;"></i>
+                                {% endif %}
+                            </a>
+
+                            <a href="{% url 'feedback-detail' feedback.pk %}" class="btn-icon btn-edit" title="مشاهده کامل">
+                                <i class="ph ph-eye"></i>
+                            </a>
+                            <a href="{% url 'feedback-delete' feedback.pk %}" class="btn-icon btn-delete" title="حذف">
+                                <i class="ph ph-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-state-row">
+                        <div class="empty-content">
+                            <i class="ph ph-tray"></i>
+                            <p>صندوق پیام‌های شما خالی است.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

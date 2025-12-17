@@ -1,0 +1,60 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h3>{{ page_title }}</h3>
+        </div>
+        
+        <form method="post" class="main-form">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <div class="form-inputs">
+                    {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <small class="help-text">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="error-text">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="preview-column">
+                    <label>پیش‌نمایش کاور</label>
+                    <div class="image-preview-box" id="imagePreviewBox">
+                        <i class="ph ph-image placeholder-icon"></i>
+                        <img id="coverPreview" src="" alt="Preview" style="display: none;">
+                    </div>
+                    <p class="preview-hint">لینک تصویر را وارد کنید تا پیش‌نمایش ظاهر شود.</p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'episode-list' %}" class="btn-cancel">انصراف</a>
+                <button type="submit" class="btn-submit">
+                    <i class="ph ph-check"></i>
+                    ذخیره تغییرات
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/episode_form.js' %}"></script>
+{% endblock %}

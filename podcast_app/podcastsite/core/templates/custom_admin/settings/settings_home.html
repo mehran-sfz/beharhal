@@ -1,0 +1,139 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}تنظیمات سایت{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/settings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="settings-wrapper">
+    
+    <div class="card settings-card">
+        <div class="card-header">
+            <h3><i class="ph ph-sliders"></i> تنظیمات عمومی پادکست</h3>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="settings-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <div class="cover-upload-box">
+                    <label>کاور اصلی پادکست</label>
+                    <div class="preview-container" id="mainCoverPreview">
+                        {% if object.main_cover %}
+                        <img src="{{ object.main_cover.url }}" alt="Main Cover">
+                        {% else %}
+                        <div class="placeholder"><i class="ph ph-image"></i></div>
+                        <img src="" style="display:none;">
+                        {% endif %}
+                    </div>
+                    <div class="file-input-wrapper">
+                        {{ form.main_cover }}
+                    </div>
+                </div>
+
+                <div class="text-inputs">
+                    <div class="form-group">
+                        <label>عنوان پادکست</label>
+                        {{ form.title }}
+                    </div>
+                    <div class="form-group">
+                        <label>توضیحات (درباره ما)</label>
+                        {{ form.description }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="social-section">
+                <h4>شبکه‌های اجتماعی</h4>
+                <div class="social-grid">
+                    <div class="form-group">
+                        <label><i class="ph ph-instagram-logo"></i> اینستاگرام</label>
+                        {{ form.instagram_link }}
+                    </div>
+                    <div class="form-group">
+                        <label><i class="ph ph-telegram-logo"></i> تلگرام</label>
+                        {{ form.telegram_link }}
+                    </div>
+                    <div class="form-group">
+                        <label><i class="ph ph-spotify-logo"></i> اسپاتیفای</label>
+                        {{ form.spotify_link }}
+                    </div>
+                    <div class="form-group">
+                        <label><i class="ph ph-radio"></i> کست‌باکس</label>
+                        {{ form.castbox_link }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-footer">
+                <button type="submit" class="btn-save">
+                    <i class="ph ph-floppy-disk"></i> ذخیره تنظیمات
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card donation-card">
+        <div class="card-header list-header">
+            <h3><i class="ph ph-coffee"></i> لینک‌های حمایت مالی</h3>
+            <a href="{% url 'donation-add' %}" class="btn-add-sm">
+                <i class="ph ph-plus"></i> افزودن
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>آیکون</th>
+                        <th>پلتفرم</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in donation_links %}
+                    <tr>
+                        <td style="width: 60px;">
+                            {% if link.icon %}
+                            <img src="{{ link.icon.url }}" class="donation-icon-sm">
+                            {% else %}
+                            <div class="donation-icon-placeholder"><i class="ph ph-link"></i></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ link.platform_name }}</strong>
+                            <a href="{{ link.url }}" target="_blank" class="link-preview">{{ link.url|truncatechars:30 }}</a>
+                        </td>
+                        <td>
+                            {% if link.is_active %}
+                            <span class="badge active">فعال</span>
+                            {% else %}
+                            <span class="badge inactive">غیرفعال</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'donation-edit' link.pk %}" class="btn-icon btn-edit"><i class="ph ph-pencil-simple"></i></a>
+                                <a href="{% url 'donation-delete' link.pk %}" class="btn-icon btn-delete"><i class="ph ph-trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4">هنوز روش حمایتی اضافه نکرده‌اید.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/settings.js' %}"></script>
+{% endblock %}

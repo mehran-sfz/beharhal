@@ -1,0 +1,281 @@
+/* --- Global Settings Layout --- */
+.settings-wrapper {
+    display: grid;
+    /* ستون راست (تنظیمات اصلی) پهن‌تر، ستون چپ (دونیت) باریک‌تر */
+    grid-template-columns: 2fr 1fr; 
+    gap: 30px;
+    align-items: start;
+}
+
+/* --- Card Styles --- */
+.card {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+.card-header {
+    background: #f8fafc;
+    padding: 20px 25px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* --- Form Elements Styling (Force Style) --- */
+.settings-form {
+    padding: 0;
+}
+
+/* استایل دهی مستقیم به تمام اینپوت‌های داخل تنظیمات */
+.settings-wrapper input[type="text"],
+.settings-wrapper input[type="url"],
+.settings-wrapper textarea,
+.settings-wrapper select {
+    width: 100%;
+    padding: 12px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-family: 'Vazirmatn', sans-serif;
+    font-size: 0.95rem;
+    background-color: #fff;
+    transition: all 0.2s ease-in-out;
+    box-sizing: border-box; /* حیاتی برای جلوگیری از بیرون زدن */
+    margin-top: 5px;
+}
+
+.settings-wrapper input:focus,
+.settings-wrapper textarea:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+    outline: none;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #475569;
+    display: block;
+    margin-bottom: 4px;
+}
+
+/* --- Section 1: Top Form (Cover + Info) --- */
+.form-section {
+    display: flex;
+    gap: 30px;
+    padding: 30px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+/* Cover Upload Box */
+.cover-upload-box {
+    width: 220px; /* عرض ثابت برای عکس */
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.preview-container {
+    width: 100%;
+    height: 220px; /* مربعی */
+    background: #f1f5f9;
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.preview-container img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.placeholder {
+    font-size: 3rem;
+    color: #94a3b8;
+}
+
+/* Text Inputs Area */
+.text-inputs {
+    flex: 1; /* باقی فضای ردیف را پر کند */
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Section 2: Social Media Grid --- */
+.social-section {
+    padding: 30px;
+    background: #ffffff;
+}
+
+.social-section h4 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    color: #64748b;
+    font-size: 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 10px;
+}
+
+.social-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr; /* دو ستون */
+    gap: 20px;
+}
+
+/* --- Footer & Buttons --- */
+.form-footer {
+    padding: 20px 30px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+    text-align: left; /* دکمه سمت چپ */
+}
+
+.btn-save {
+    background-color: #6366f1;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.btn-save:hover {
+    background-color: #4f46e5;
+}
+
+/* --- Donation Links Sidebar --- */
+.btn-add-sm {
+    background: #e0e7ff;
+    color: #4338ca;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    display: flex; align-items: center; gap: 5px;
+}
+.btn-add-sm:hover { background: #4338ca; color: white; }
+
+.donation-list-container {
+    padding: 0;
+}
+
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.custom-table th {
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 0.8rem;
+    padding: 12px 15px;
+    text-align: right;
+    font-weight: 600;
+}
+
+.custom-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.9rem;
+    vertical-align: middle;
+}
+
+.donation-icon-sm {
+    width: 32px; height: 32px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+}
+.donation-icon-placeholder {
+    width: 32px; height: 32px;
+    background: #f1f5f9;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    color: #cbd5e1;
+}
+
+.link-preview {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    display: block;
+    max-width: 150px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.badge {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+.badge.active { background: #dcfce7; color: #166534; }
+.badge.inactive { background: #fee2e2; color: #991b1b; }
+
+.action-buttons { display: flex; gap: 5px; }
+.btn-icon {
+    width: 28px; height: 28px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 6px;
+    color: #64748b;
+    background: #f1f5f9;
+}
+.btn-icon:hover { color: #1e293b; background: #e2e8f0; }
+.btn-delete:hover { color: #ef4444; background: #fee2e2; }
+
+/* --- Responsive (Mobile) --- */
+@media (max-width: 992px) {
+    .settings-wrapper {
+        grid-template-columns: 1fr; /* تک ستونه شدن */
+    }
+    
+    .form-section {
+        flex-direction: column; /* عکس برود بالا، متن پایین */
+        align-items: center;
+    }
+    
+    .cover-upload-box {
+        width: 100%;
+        max-width: 300px;
+    }
+    
+    .preview-container {
+        height: 300px;
+    }
+
+    .social-grid {
+        grid-template-columns: 1fr; /* سوشال‌ها زیر هم */
+    }
+    
+    .text-inputs { width: 100%; }
+}

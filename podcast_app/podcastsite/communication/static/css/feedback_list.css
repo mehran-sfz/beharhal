@@ -1,0 +1,75 @@
+/* static/css/feedback_list.css */
+
+/* --- Status Indicators --- */
+.status-dot {
+    height: 10px; width: 10px;
+    background-color: #cbd5e1; /* Gray for read */
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+.status-dot.unread {
+    background-color: #ef4444; /* Red for unread */
+    box-shadow: 0 0 0 3px #fee2e2;
+}
+
+/* --- Row Styling --- */
+/* هایلایت کردن سطرهای خوانده نشده */
+tr.unread-row td {
+    background-color: #fef2f2 !important; /* قرمز خیلی روشن */
+    font-weight: 500;
+    color: var(--text-dark);
+}
+
+tr.unread-row .sender-email,
+tr.unread-row .msg-preview {
+    font-weight: 400; /* متن‌های فرعی بولد نباشند */
+}
+
+/* --- Sender Info Column --- */
+.sender-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.sender-email {
+    font-size: 0.8rem;
+    color: var(--text-gray);
+    font-family: monospace; /* برای خوانایی بهتر ایمیل */
+}
+
+/* --- Message Preview --- */
+.msg-preview {
+    color: var(--text-gray);
+    font-size: 0.9rem;
+    max-width: 350px;
+    
+    /* Truncate text with ellipsis (...) */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* --- Action Buttons Specifics --- */
+.btn-toggle-read {
+    background: #f1f5f9;
+    color: var(--text-gray);
+}
+.btn-toggle-read:hover {
+    background: #e2e8f0;
+    color: var(--text-dark);
+}
+
+/* --- Responsive Adjustments (Mobile) --- */
+@media (max-width: 768px) {
+    .msg-preview {
+        max-width: 150px; /* در موبایل عرض پیش‌نمایش کمتر شود */
+    }
+    
+    .sender-email {
+        font-size: 0.75rem;
+    }
+
+    /* مخفی کردن ستون تاریخ در موبایل‌های خیلی کوچک اگر لازم شد */
+    /* .date-cell { display: none; } */
+}

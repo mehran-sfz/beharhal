@@ -1,0 +1,94 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}مدیریت افراد{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/person_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="card-container-wrapper">
+    <div class="card list-header-card">
+        <div class="list-header">
+            <h3 class="title-with-icon"><i class="ph ph-users"></i> تیم و مهمانان</h3>
+            <a href="{% url 'person-add' %}" class="btn-primary btn-with-icon">
+                <i class="ph ph-user-plus"></i>
+                افزودن شخص
+            </a>
+        </div>
+
+        <div class="filter-section-clean">
+            <form method="get" class="search-form">
+                <div class="search-wrapper">
+                    <i class="ph ph-magnifying-glass search-icon"></i>
+                    <input type="text" name="q" value="{{ current_search }}" placeholder="جستجو نام..." class="search-input">
+                </div>
+
+                <div class="sort-wrapper">
+                    <select name="role" class="sort-select" onchange="this.form.submit()">
+                        <option value="" {% if not current_role %}selected{% endif %}>همه نقش‌ها</option>
+                        <option value="HOST" {% if current_role == 'HOST' %}selected{% endif %}>میزبان (Host)</option>
+                        <option value="GUEST" {% if current_role == 'GUEST' %}selected{% endif %}>مهمان (Guest)</option>
+                        <option value="TEAM" {% if current_role == 'TEAM' %}selected{% endif %}>عضو تیم (Team)</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="people-grid">
+        {% for person in people %}
+        <div class="person-card">
+            <div class="person-header">
+                <div class="avatar-wrapper">
+                    {% if person.avatar %}
+                    <img src="{{ person.avatar.url }}" alt="{{ person.full_name }}">
+                    {% else %}
+                    <div class="person-avatar-placeholder">{{ person.full_name|first|upper }}</div>
+                    {% endif %}
+                </div>
+                
+                <div class="role-badge {{ person.role|lower }}">
+                    {% if person.role == 'HOST' %}میزبان{% elif person.role == 'GUEST' %}مهمان{% else %}تیم{% endif %}
+                </div>
+            </div>
+
+            <div class="person-info">
+                <h4>{{ person.full_name }}</h4>
+                <p class="bio">{{ person.bio|truncatechars:60|default:"بدون بیوگرافی" }}</p>
+                
+                <div class="social-links">
+                    {% if person.instagram_url %}<a href="{{ person.instagram_url }}" target="_blank" title="Instagram"><i class="ph ph-instagram-logo"></i></a>{% endif %}
+                    {% if person.twitter_url %}<a href="{{ person.twitter_url }}" target="_blank" title="Twitter"><i class="ph ph-twitter-logo"></i></a>{% endif %}
+                    {% if person.linkedin_url %}<a href="{{ person.linkedin_url }}" target="_blank" title="LinkedIn"><i class="ph ph-linkedin-logo"></i></a>{% endif %}
+                    {% if person.website_url %}<a href="{{ person.website_url }}" target="_blank" title="Website"><i class="ph ph-globe"></i></a>{% endif %}
+                </div>
+            </div>
+
+            <div class="person-actions">
+                <a href="{% url 'person-edit' person.pk %}" class="btn-action edit">ویرایش</a>
+                <a href="{% url 'person-delete' person.pk %}" class="btn-action delete">حذف</a>
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state-card">
+            <i class="ph ph-users-three"></i>
+            <p>شخصی با این مشخصات یافت نشد.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <div class="pagination-container" style="margin-top: 30px; display: flex; justify-content: center; gap: 10px;">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn-primary" style="background: white; color: var(--text-dark); border: 1px solid var(--border);">قبلی</a>
+        {% endif %}
+        <span class="page-info" style="display: flex; align-items: center;">صفحه {{ page_obj.number }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn-primary" style="background: white; color: var(--text-dark); border: 1px solid var(--border);">بعدی</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

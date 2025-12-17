@@ -1,0 +1,21 @@
+{% extends 'custom_admin/base.html' %}
+{% block title %}حذف مقاله{% endblock %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/episode_confirm_delete.css' %}">{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <div class="card delete-card">
+        <div class="warning-icon-wrapper"><i class="ph ph-warning"></i></div>
+        <h3>آیا مطمئن هستید؟</h3>
+        <p class="warning-text">
+            شما در حال حذف مقاله <span class="target-name">"{{ object.title }}"</span> هستید.
+        </p>
+        <form method="post" class="delete-actions">
+            {% csrf_token %}
+            <a href="{% url 'blog-list' %}" class="btn-cancel">بازگشت</a>
+            <button type="submit" class="btn-danger">بله، حذف کن</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

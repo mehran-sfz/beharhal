@@ -1,0 +1,51 @@
+/* Author Badge */
+.author-badge {
+    background: #f1f5f9;
+    color: var(--text-dark);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    border: 1px solid var(--border);
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.status-badge.published {
+    background: #dcfce7;
+    color: #15803d;
+}
+.status-badge.draft {
+    background: #f3f4f6;
+    color: var(--text-gray);
+}
+
+/* Toggle Button */
+.btn-toggle {
+    background: #f3f4f6;
+    color: var(--text-gray);
+    transition: 0.3s;
+}
+.btn-toggle:hover {
+    background: #e2e8f0;
+}
+.btn-toggle.active {
+    background: #dcfce7;
+    color: #15803d;
+}
+.btn-toggle.active:hover {
+    background: #bbf7d0;
+}
+
+/* File Input Styling in Form */
+.file-input-wrapper {
+    margin-top: 10px;
+}
+.file-input-wrapper input[type=file] {
+    font-size: 0.85rem;
+    width: 100%;
+}

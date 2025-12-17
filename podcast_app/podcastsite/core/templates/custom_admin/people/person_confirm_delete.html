@@ -1,0 +1,38 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}حذف شخص{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/people_confirm_delete.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <div class="card delete-card">
+        <div class="warning-icon-wrapper">
+            <i class="ph ph-warning"></i>
+        </div>
+        
+        <h3>آیا مطمئن هستید؟</h3>
+        <p class="warning-text">
+            شما در حال حذف شخص <br>
+            <span class="target-name">"{{ object.full_name }}"</span>
+            <br> هستید. این عملیات غیرقابل بازگشت است.
+        </p>
+
+        <form method="post" class="delete-actions">
+            {% csrf_token %}
+            <a href="{% url 'episode-list' %}" class="btn-cancel">بازگشت</a>
+            <button type="submit" class="btn-danger">
+                <i class="ph ph-trash"></i>
+                بله، حذف کن
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/episode_confirm_delete.js' %}"></script>
+{% endblock %}

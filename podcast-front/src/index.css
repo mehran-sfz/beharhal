@@ -1,0 +1,40 @@
+/* podcast-front/src/index.css */
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;300;400;500;700;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face { font-family: 'Azar'; src: url('./assets/fonts/Azar.ttf'); font-display: swap; }
+@font-face { font-family: 'Modam'; src: url('./assets/fonts/Modam-Regular.ttf'); font-display: swap; }
+@font-face { font-family: 'Golpayegani'; src: url('./assets/fonts/Golpayegani.woff'); font-display: swap; }
+@font-face { font-family: 'Rooznameh'; src: url('./assets/fonts/Rooznameh.ttf'); font-display: swap; }
+
+body {
+  @apply bg-noir-bg text-noir-text font-body antialiased selection:bg-noir-tea selection:text-white;
+  /* آن کد SVG نویز را حذف کردم چون ۹۰ درصد لگ بخاطر همان بود */
+}
+
+@layer utilities {
+  .image-fade-mask {
+    mask-image: linear-gradient(to bottom, black 50%, transparent 100%),
+                linear-gradient(to left, black 50%, transparent 100%);
+    mask-composite: intersect;
+    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  }
+  
+  /* استایل شیشه‌ای سبک‌تر (بدون بلر خیلی سنگین) */
+  .glass-panel {
+    @apply bg-white/5 border border-white/10;
+    /* backdrop-filter را فقط جاهای ضروری استفاده کن */
+  }
+
+  /* === جادوی GPU === */
+  /* این کلاس باعث می‌شود رندر این المان به کارت گرافیک سپرده شود */
+  .gpu-accelerated {
+    transform: translate3d(0, 0, 0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+    will-change: transform, opacity;
+  }
+}
