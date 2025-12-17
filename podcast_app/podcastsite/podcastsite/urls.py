@@ -7,7 +7,7 @@ from rest_framework.routers import DefaultRouter
 from core.views import PersonViewSet, DonationLinkViewSet, PodcastInfoView, SiteImagesAPIView
 from podcast.views import EpisodeViewSet
 from blog.views import BlogPostViewSet
-from communication.views import FeedbackCreateView, CollaborationCreateView
+from communication.views import FeedbackCreateView, CollaborationCreateView, GuestViewSet
 from django.views.generic import RedirectView
 from django.contrib.auth.views import LogoutView
 from core.views import AdminLoginView
@@ -33,6 +33,8 @@ urlpatterns = [
     path('api/', include(router.urls)),
     path('api/episodes/latest/', EpisodeViewSet.as_view({'get': 'latest'}), name='latest-episode'),
     path('api/episodes/featured/', EpisodeViewSet.as_view({'get': 'featured'}), name='featured-episodes'),
+    
+    path('api/guests/', GuestViewSet.as_view({'get': 'list'}), name='guest-list'),
     
     
     # Custom API endpoints (not using ViewSets)

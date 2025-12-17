@@ -1,4 +1,3 @@
-// src/context/AudioContext.jsx
 import React, { createContext, useState, useContext } from 'react';
 
 const AudioContext = createContext();
@@ -10,15 +9,20 @@ export const AudioProvider = ({ children }) => {
     const [isPlaying, setIsPlaying] = useState(false);
 
     const playEpisode = (episode) => {
-        setCurrentEpisode(episode);
-        setIsPlaying(true);
+        if (currentEpisode && currentEpisode.id === episode.id) {
+            setIsPlaying(!isPlaying);
+        } else {
+            setCurrentEpisode(episode);
+            setIsPlaying(true);
+        }
     };
 
     const togglePlay = () => {
-        setIsPlaying(!isPlaying);
+        if (currentEpisode) {
+            setIsPlaying(!isPlaying);
+        }
     };
 
-    // این تابع جدید برای بستن کامل پلیر است
     const closePlayer = () => {
         setIsPlaying(false);
         setCurrentEpisode(null);
@@ -31,7 +35,7 @@ export const AudioProvider = ({ children }) => {
             setIsPlaying, 
             playEpisode, 
             togglePlay,
-            closePlayer // اضافه شده
+            closePlayer 
         }}>
             {children}
         </AudioContext.Provider>

@@ -23,6 +23,7 @@ export default {
         about: ['Azar', 'sans-serif'],
         description: ['Modam', 'sans-serif'],
         blog: ['Rooznameh', 'sans-serif'],
+        content: ['Rooznameh', 'sans-serif'],
       },
       boxShadow: {
         'glass': '0 4px 30px rgba(0, 0, 0, 0.5)',

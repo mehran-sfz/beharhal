@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Feedback, CollaborationRequest
+from .models import Feedback, CollaborationRequest, Guest
 
 @admin.register(Feedback)
 class FeedbackAdmin(admin.ModelAdmin):
@@ -64,3 +64,10 @@ class CollaborationRequestAdmin(admin.ModelAdmin):
     def mark_as_reviewed(self, request, queryset):
         updated_count = queryset.update(is_reviewed=True)
         self.message_user(request, f"{updated_count} requests marked as reviewed.")
+        
+
+@admin.register(Guest)
+class GuestAdmin(admin.ModelAdmin):
+    list_display = ('full_name', 'created_at')
+    search_fields = ('full_name', 'bio')
+    filter_horizontal = ('episodes',)

@@ -1,0 +1,84 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="form-container">
+    <div class="card">
+        <div class="card-header">
+            <h3>{{ page_title }}</h3>
+        </div>
+        
+        <form method="post" enctype="multipart/form-data" class="main-form">
+            {% csrf_token %}
+            
+            <div class="form-grid">
+                <div class="form-inputs">
+                    {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <small class="help-text">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="error-text">{{ field.errors }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="preview-column">
+                    <label>تصویر پروفایل مهمان</label>
+                    <div class="image-preview-box" id="imagePreviewBox" style="border-radius: 50%;">
+                        {% if object.image %}
+                        <img id="coverPreview" src="{{ object.image.url }}" alt="Preview">
+                        {% else %}
+                        <i class="ph ph-user placeholder-icon"></i>
+                        <img id="coverPreview" src="" alt="Preview" style="display: none; border-radius: 50%;">
+                        {% endif %}
+                    </div>
+                    <p class="preview-hint">تصویر مهمان را آپلود کنید.</p>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'guest-list' %}" class="btn-cancel">انصراف</a>
+                <button type="submit" class="btn-submit">
+                    <i class="ph ph-check"></i>
+                    ذخیره اطلاعات مهمان
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // اسکریپت پیش‌نمایش عکس برای فیلد فایل
+    const fileInput = document.querySelector('input[type="file"]');
+    const previewImg = document.getElementById('coverPreview');
+    const placeholder = document.querySelector('.placeholder-icon');
+
+    if(fileInput) {
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    previewImg.style.display = 'block';
+                    if(placeholder) placeholder.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+</script>
+{% endblock %}

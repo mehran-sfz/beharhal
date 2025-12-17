@@ -60,6 +60,13 @@
                     </li>
 
                     <li>
+                        <a href="{% url 'guest-list' %}" class="nav-link {% if 'guests' in request.path %}active{% endif %}">
+                            <i class="ph ph-microphone-stage"></i>
+                            <span>مدیریت مهمان‌ها</span>
+                        </a>
+                    </li>
+
+                    <li>
                         <a href="{% url 'collab-list' %}" class="nav-link {% if 'collab' in request.path %}active{% endif %}">
                             <i class="ph ph-handshake"></i>
                             <span>درخواست همکاری</span>

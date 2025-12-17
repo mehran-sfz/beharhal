@@ -4,7 +4,9 @@ from django.db import models
 class PodcastInfo(models.Model):
     # Stores general settings about the podcast/site
     title = models.CharField(max_length=255, default="My Podcast")
-    description = models.TextField() 
+    description = models.TextField()
+    how_its_started = models.TextField(blank=True, null=True)
+    stablishment_date = models.DateField(blank=True, null=True)
     main_cover = models.ImageField(upload_to='podcast_assets/')
     
     # Social Media for the brand

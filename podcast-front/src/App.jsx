@@ -7,6 +7,7 @@ import Blog from './pages/Blog';
 import { AudioProvider } from './context/AudioContext';
 import GlobalPlayer from './components/GlobalPlayer';
 import BlogPost from './pages/BlogPost';
+import About from './pages/About';
 
 function App() {
   return (
@@ -16,9 +17,9 @@ function App() {
           <Route path="/episodes" element={<Episodes />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/about" element={<About />} />
         </Routes>
         
-        {/* پلیر سراسری همیشه پایین صفحه هست */}
         <GlobalPlayer /> 
     </AudioProvider>
   );

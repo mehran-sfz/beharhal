@@ -1,0 +1,34 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}حذف مهمان{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_confirm_delete.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="delete-container">
+    <div class="card delete-card">
+        <div class="warning-icon-wrapper">
+            <i class="ph ph-warning"></i>
+        </div>
+        
+        <h3>آیا مطمئن هستید؟</h3>
+        <p class="warning-text">
+            شما در حال حذف اطلاعات مهمان <br>
+            <span class="target-name">"{{ object.full_name }}"</span>
+            <br> هستید. با این کار نام او از لیست اپیزودها نیز حذف می‌شود.
+        </p>
+
+        <form method="post" class="delete-actions">
+            {% csrf_token %}
+            <a href="{% url 'guest-list' %}" class="btn-cancel">بازگشت</a>
+            <button type="submit" class="btn-danger">
+                <i class="ph ph-trash"></i>
+                بله، حذف کن
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

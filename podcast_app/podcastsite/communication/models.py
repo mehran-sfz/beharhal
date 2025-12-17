@@ -25,3 +25,22 @@ class CollaborationRequest(models.Model):
 
     def __str__(self):
         return f"Collab: {self.full_name} - {self.skill_set}"
+    
+class Guest(models.Model):
+    full_name = models.CharField(max_length=150, verbose_name="نام و نام خانوادگی")
+    image = models.ImageField(upload_to='guests/', blank=True, null=True, verbose_name="تصویر مهمان")
+    bio = models.TextField(verbose_name="توضیح کوتاه / بیوگرافی")
+    
+    episodes = models.ManyToManyField('podcast.Episode', related_name='guests', blank=True, verbose_name="اپیزودهای مرتبط")
+    
+    instagram = models.URLField(blank=True, null=True)
+    linkedin = models.URLField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "مهمان"
+        verbose_name_plural = "مهمان‌ها"
+
+    def __str__(self):
+        return self.full_name

@@ -113,7 +113,13 @@
                         {{ form.slug }}
                         <small class="help-text">لینک یکتا برای این پست (انگلیسی وارد کنید)</small>
                     </div>
-                    
+
+                    <div class="form-group">
+                        <label>{{ form.duration.label }}</label>
+                        {{ form.duration }}
+                        <small class="help-text">مدت زمان تقریبی خواندن مقاله (مثلاً: 10 دقیقه)</small>
+                    </div>
+
                     <div class="form-group">
                         <label>{{ form.content.label }}</label>
                         <textarea name="content" class="markdown-editor">{{ form.content.value|default_if_none:"" }}</textarea>

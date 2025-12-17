@@ -56,7 +56,7 @@ const EpisodesSummaryList = ({ episodes }) => {
                                         {/* Play Button Overlay (Fixed on Mobile / Hover on Desktop) */}
                                         <button 
                                             onClick={(e) => {
-                                                e.stopPropagation(); // جلوگیری از کلیک روی لینک‌های احتمالی زیرین
+                                                e.stopPropagation();
                                                 playEpisode(ep);
                                             }}
                                             className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 sm:bg-black/40 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-300 cursor-pointer"
@@ -104,11 +104,9 @@ const EpisodesSummaryList = ({ episodes }) => {
                                         </div>
                                     )}
 
-                                    {/* Title */}
-                                    <h3 className="text-sm sm:text-lg font-bold text-gray-200 group-hover:text-white transition-colors mb-1.5 leading-snug">
-                                        <Link to={`/episode/${ep.id}`} className="hover:underline decoration-noir-tea/50 underline-offset-4 decoration-2 line-clamp-2 sm:line-clamp-1">
-                                            {ep.title}
-                                        </Link>
+                                    {/* Title - Link Removed */}
+                                    <h3 className="text-sm sm:text-lg font-bold text-gray-200 group-hover:text-white transition-colors mb-1.5 leading-snug line-clamp-2 sm:line-clamp-1">
+                                        {ep.title}
                                     </h3>
                                     
                                     {/* Description */}

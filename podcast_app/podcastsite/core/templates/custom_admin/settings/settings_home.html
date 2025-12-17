@@ -35,15 +35,26 @@
                 </div>
 
                 <div class="text-inputs">
-                    <div class="form-group">
-                        <label>عنوان پادکست</label>
-                        {{ form.title }}
-                    </div>
-                    <div class="form-group">
-                        <label>توضیحات (درباره ما)</label>
-                        {{ form.description }}
-                    </div>
-                </div>
+    <div class="form-group">
+        <label>عنوان پادکست</label>
+        {{ form.title }}
+    </div>
+
+    <div class="form-group">
+        <label>تاریخ تأسیس</label>
+        {{ form.stablishment_date }}
+    </div>
+
+    <div class="form-group">
+        <label>توضیحات (درباره ما)</label>
+        {{ form.description }}
+    </div>
+
+    <div class="form-group">
+        <label>داستان شروع (چطور شروع شد)</label>
+        {{ form.how_its_started }}
+    </div>
+</div>
             </div>
 
             <div class="social-section">

@@ -1,0 +1,84 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+
+{% block title %}مدیریت مهمان‌ها{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/episode_list.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header list-header">
+        <h3 class="title-with-icon"><i class="ph ph-microphone-stage"></i> لیست مهمانان</h3>
+        <a href="{% url 'guest-add' %}" class="btn-primary btn-with-icon">
+            <i class="ph ph-user-plus"></i>
+            مهمان جدید
+        </a>
+    </div>
+
+    <div class="filter-section">
+        <form method="get" class="search-form">
+            <div class="search-wrapper">
+                <i class="ph ph-magnifying-glass search-icon"></i>
+                <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="جستجو نام مهمان..." class="search-input">
+                {% if request.GET.q %}
+                <a href="{% url 'guest-list' %}" class="clear-search">
+                    <i class="ph ph-x"></i>
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="custom-table episode-table">
+            <thead>
+                <tr>
+                    <th style="width: 50px;">#</th>
+                    <th>نام مهمان</th>
+                    <th>توضیحات کوتاه</th>
+                    <th>تعداد اپیزودها</th>
+                    <th class="text-center">عملیات</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for guest in guests %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td class="title-cell">
+                        {% if guest.image %}
+                        <img src="{{ guest.image.url }}" alt="avatar" class="mini-cover" style="border-radius: 50%;">
+                        {% else %}
+                        <div class="mini-cover-placeholder" style="border-radius: 50%;"><i class="ph ph-user"></i></div>
+                        {% endif %}
+                        <span class="episode-title">{{ guest.full_name }}</span>
+                    </td>
+                    <td><span class="text-muted">{{ guest.bio|truncatechars:50 }}</span></td>
+                    <td><span class="badge badge-rss">{{ guest.episodes.count }} اپیزود</span></td>
+                    <td>
+                        <div class="action-buttons">
+                            <a href="{% url 'guest-edit' guest.pk %}" class="btn-icon btn-edit" title="ویرایش">
+                                <i class="ph ph-pencil-simple"></i>
+                            </a>
+                            <a href="{% url 'guest-delete' guest.pk %}" class="btn-icon btn-delete" title="حذف">
+                                <i class="ph ph-trash"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="empty-state-row">
+                        <div class="empty-content">
+                            <i class="ph ph-users"></i>
+                            <p>هیچ مهمانی یافت نشد.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

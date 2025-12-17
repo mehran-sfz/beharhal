@@ -1,15 +1,16 @@
 # communication/views.py
-from rest_framework import generics
+from rest_framework import generics, viewsets
 from .models import Feedback, CollaborationRequest
-from .serializers import FeedbackSerializer, CollaborationRequestSerializer
+from .serializers import FeedbackSerializer, CollaborationRequestSerializer, GuestSerializer
 from rest_framework.permissions import AllowAny
 
-from django.views.generic import ListView, DetailView, DeleteView, View
+from django.views.generic import ListView, DetailView, DeleteView, View, CreateView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.shortcuts import get_object_or_404, redirect
 from django.db.models import Q
-from .models import Feedback, CollaborationRequest
+from .models import Feedback, CollaborationRequest, Guest
+from .forms import GuestForm
 
 
 # ================================================================
@@ -27,6 +28,13 @@ class CollaborationCreateView(generics.CreateAPIView):
     queryset = CollaborationRequest.objects.all()
     serializer_class = CollaborationRequestSerializer
     permission_classes = [AllowAny]
+    
+class GuestViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    API endpoint for viewing guest list.
+    """
+    queryset = Guest.objects.all().order_by('-created_at')
+    serializer_class = GuestSerializer
     
 
 # ================================================================
@@ -157,10 +165,46 @@ class ToggleCollabStatusView(LoginRequiredMixin, View):
         return redirect('collab-list')
     
     
-    
-    
-    
-    
+
+class GuestListView(LoginRequiredMixin, ListView):
+    model = Guest
+    template_name = 'custom_admin/guests/guest_list.html'
+    context_object_name = 'guests'
+    paginate_by = 12
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        search_query = self.request.GET.get('q')
+        if search_query:
+            queryset = queryset.filter(full_name__icontains=search_query)
+        return queryset.order_by('-created_at')
+
+class GuestCreateView(LoginRequiredMixin, CreateView):
+    model = Guest
+    form_class = GuestForm
+    template_name = 'custom_admin/guests/guest_form.html'
+    success_url = reverse_lazy('guest-list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = "افزودن مهمان جدید"
+        return context
+
+class GuestUpdateView(LoginRequiredMixin, UpdateView):
+    model = Guest
+    form_class = GuestForm
+    template_name = 'custom_admin/guests/guest_form.html'
+    success_url = reverse_lazy('guest-list')
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['page_title'] = f"ویرایش مهمان: {self.object.full_name}"
+        return context
+
+class GuestDeleteView(LoginRequiredMixin, DeleteView):
+    model = Guest
+    template_name = 'custom_admin/guests/guest_confirm_delete.html'
+    success_url = reverse_lazy('guest-list')
     
     
     

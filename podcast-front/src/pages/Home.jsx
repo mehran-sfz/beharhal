@@ -59,8 +59,8 @@ const Home = () => {
 
                 setHeroData(latestRes.data);
                 
-                const filteredList = summaryRes.data.filter(ep => ep.id !== latestRes.data.id);
-                setLatestEpisodes(filteredList);
+                // const filteredList = summaryRes.data.filter(ep => ep.id !== latestRes.data.id);
+                setLatestEpisodes(summaryRes.data);
                 
                 setSiteImages(imagesRes.data);
 
@@ -124,7 +124,8 @@ const Home = () => {
                             <span className="text-gray-400">نشُد...</span>
                         </h1>
                         <p className="text-xl sm:text-2xl text-gray-300 font-light max-w-lg leading-relaxed border-r-2 border-noir-tea pr-4">
-                            به هر حال چاییت <span className="text-noir-tea font-bold">سرد نشه</span>.
+                             <span className="text-noir-tea font-bold">به هرحال</span> چاییت سرد نشه.
+                            {/* به هر حال چاییت <span className="text-noir-tea font-bold">سرد نشه</span>. */}
                             <br/> <span className="text-sm opacity-60 mt-1 block">روایت‌هایی از زندگی، شکست و ادامه دادن.</span>
                         </p>
                     </div>

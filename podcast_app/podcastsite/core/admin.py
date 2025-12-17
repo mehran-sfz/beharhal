@@ -13,7 +13,7 @@ class PodcastInfoAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ('General Settings', {
-            'fields': ('title', 'description', 'main_cover', 'cover_preview')
+            'fields': ('title', 'description', 'how_its_started', 'stablishment_date', 'main_cover', 'cover_preview')
         }),
         ('Social Media Links', {
             'fields': ('instagram_link', 'telegram_link', 'castbox_link', 'spotify_link'),
