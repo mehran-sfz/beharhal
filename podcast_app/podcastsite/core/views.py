@@ -2,8 +2,8 @@
 from rest_framework import viewsets, views
 from rest_framework.response import Response
 from .models import Person, DonationLink, PodcastInfo, SiteImages
-from .serializers import PersonSerializer, DonationLinkSerializer, PodcastInfoSerializer, SiteImagesSerializer
-
+from .serializers import PersonSerializer, DonationLinkSerializer, PodcastInfoSerializer, SiteImagesSerializer, PodcastSocialsSerializer
+from django_filters.rest_framework import DjangoFilterBackend
 
 from django.contrib.auth.views import LoginView
 from django.urls import reverse_lazy
@@ -21,9 +21,12 @@ from .forms import PodcastInfoForm, DonationLinkForm, PersonForm, SiteImagesForm
 # ====================================================================
 
 class PersonViewSet(viewsets.ReadOnlyModelViewSet):
-    # API endpoint that allows people to be viewed.
     queryset = Person.objects.all()
     serializer_class = PersonSerializer
+    
+    filter_backends = [DjangoFilterBackend]
+    
+    filterset_fields = ['role']
 
 class DonationLinkViewSet(viewsets.ReadOnlyModelViewSet):
     # API endpoint for donation links.
@@ -65,6 +68,12 @@ class SiteImagesAPIView(views.APIView):
         
         return Response(serializer.data)
    
+class PodcastSocialsView(views.APIView):
+    # Custom view to return only social media links from PodcastInfo
+    def get(self, request):
+        info = PodcastInfo.objects.first()
+        serializer = PodcastSocialsSerializer(info, context={'request': request})
+        return Response(serializer.data)
     
 # ====================================================================
 # ----------------------- Custom Admin Views -------------------------

@@ -14,6 +14,9 @@ class PodcastInfo(models.Model):
     telegram_link = models.URLField(blank=True, null=True)
     castbox_link = models.URLField(blank=True, null=True)
     spotify_link = models.URLField(blank=True, null=True)
+    x_link = models.URLField(blank=True, null=True)
+    apple_podcasts_link = models.URLField(blank=True, null=True)
+    youtube_link = models.URLField(blank=True, null=True)
 
     class Meta:
         verbose_name_plural = "Podcast Info"
@@ -37,12 +40,11 @@ class Person(models.Model):
     # Shared model for Hosts, Guests, and Team Members
     ROLE_CHOICES = (
         ('میزبان', 'میزبان'),
-        ('مهمان', 'مهمان'),
         ('عضو تیم', 'عضو تیم'),
     )
     
     full_name = models.CharField(max_length=100)
-    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='مهمان')
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='عضو تیم')
     bio = models.TextField(blank=True)
     avatar = models.ImageField(upload_to='people_avatars/', blank=True, null=True)
     

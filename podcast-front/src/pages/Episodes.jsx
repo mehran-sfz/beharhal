@@ -1,6 +1,6 @@
 // pages/Episodes.jsx
 import React, { useEffect, useState, useRef } from 'react';
-import { getEpisodes, getSiteImages, getAvailableSeasons } from '../api/services';
+import { getEpisodes, getSiteImages, getAvailableSeasons, getPodcastSocialsData } from '../api/services';
 import { useAudio } from '../context/AudioContext';
 import { FaSearch, FaChevronLeft, FaChevronRight, FaChevronDown, FaCheck, FaPlay, FaPause, FaCalendarAlt, FaHeadphones } from 'react-icons/fa';
 
@@ -80,6 +80,7 @@ const Episodes = () => {
     const [siteImages, setSiteImages] = useState(null);
     const [availableSeasons, setAvailableSeasons] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [socialsData, setSocialsData] = useState(null);
     
     // Filters
     const [search, setSearch] = useState('');
@@ -92,6 +93,7 @@ const Episodes = () => {
     useEffect(() => {
         getSiteImages().then(res => setSiteImages(res.data)).catch(console.error);
         getAvailableSeasons().then(res => setAvailableSeasons(res.data)).catch(console.error);
+        getPodcastSocialsData().then(res => setSocialsData(res.data)).catch(console.error);
     }, []);
 
     useEffect(() => {
@@ -132,7 +134,7 @@ const Episodes = () => {
 
     return (
         <div className="w-full min-h-screen bg-noir-bg text-gray-200 font-body flex flex-col selection:bg-noir-tea selection:text-white" dir="rtl">
-            <Header logoUrl={siteImages?.logo} />
+            <Header logoUrl={siteImages?.logo} socials={socialsData} />
 
             {/* --- Page Header (Cleaned up: No yellow bg) --- */}
             <div className="pt-32 pb-8 px-6 text-center relative">
@@ -300,7 +302,7 @@ const Episodes = () => {
                 )}
             </div>
 
-            <Footer />
+            <Footer socials={socialsData} />
         </div>
     );
 };

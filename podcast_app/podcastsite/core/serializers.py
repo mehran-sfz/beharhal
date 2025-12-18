@@ -21,6 +21,12 @@ class PodcastInfoSerializer(serializers.ModelSerializer):
         fields = '__all__'
         
         
+# a serializer that only includes social media fields
+class PodcastSocialsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PodcastInfo
+        fields = ['instagram_link', 'telegram_link', 'castbox_link', 'spotify_link', 'x_link', 'apple_podcasts_link', 'youtube_link']
+        
 class SiteImagesSerializer(serializers.ModelSerializer):
     class Meta:
         model = SiteImages

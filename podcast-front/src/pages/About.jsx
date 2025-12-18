@@ -6,6 +6,7 @@ import {
   getDonationlinksData,
   getSiteImages,
   getGuestsData,
+  getPodcastSocialsData
 } from "../api/services";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -30,6 +31,7 @@ const About = () => {
   const [siteImages, setSiteImages] = useState(null);
   const [loading, setLoading] = useState(true);
   const [selectedGuest, setSelectedGuest] = useState(null);
+  const [socialsData, setSocialsData] = useState(null);
 
   // تابع محاسبه تعداد روزهای گذشته
   const calculateDaysPassed = (dateString) => {
@@ -49,13 +51,14 @@ const About = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [infoRes, peopleRes, donationRes, imagesRes, guestsRes] =
+        const [infoRes, peopleRes, donationRes, imagesRes, guestsRes, socialsRes] =
           await Promise.all([
             getInfoData(),
             getPeopleData(),
             getDonationlinksData(),
             getSiteImages(),
             getGuestsData(),
+            getPodcastSocialsData()
           ]);
 
         if (Array.isArray(infoRes.data)) {
@@ -78,6 +81,7 @@ const About = () => {
         else if (Array.isArray(guestsRes.data)) setGuestsList(guestsRes.data);
 
         setSiteImages(imagesRes.data);
+        setSocialsData(socialsRes.data);
       } catch (error) {
         console.error("Error loading about page data:", error);
       } finally {
@@ -108,7 +112,7 @@ const About = () => {
       className="min-h-screen bg-noir-bg text-gray-200 selection:bg-noir-tea selection:text-white relative"
       dir="rtl"
     >
-      <Header logoUrl={siteImages?.logo} />
+      <Header logoUrl={siteImages?.logo} socials={socialsData} />
 
       {/* ================= HERO SECTION ================= */}
       <section className="pt-40 pb-20 px-6 text-center relative">
@@ -211,34 +215,34 @@ const About = () => {
                     </h2>
                   </div>
 
-                  {/* نمایش تاریخ و شمارنده - ریسپانسیو */}
-{infoData.stablishment_date && (
-  <div className="flex flex-col md:flex-row gap-6 md:gap-10 border-b border-white/10 pb-6 items-start md:items-center text-right">
-    
-    {/* بخش اول: تعداد روزهای گذشته */}
-    <div className="flex flex-col items-start">
-      <span className="text-white font-bold text-lg md:text-base">
-        {calculateDaysPassed(infoData.stablishment_date).days.toLocaleString("fa-IR")}
-      </span>
-      <span className="text-xs text-gray-500">
-        روز از تصمیم شروعمون گذشته
-      </span>
-    </div>
+                {/* نمایش تاریخ و شمارنده - ریسپانسیو */}
+                {infoData.stablishment_date && (
+                <div className="flex flex-col md:flex-row gap-6 md:gap-10 border-b border-white/10 pb-6 items-start md:items-center text-right">
+                    
+                    {/* بخش اول: تعداد روزهای گذشته */}
+                    <div className="flex flex-col items-start">
+                    <span className="text-white font-bold text-lg md:text-base">
+                        {calculateDaysPassed(infoData.stablishment_date).days.toLocaleString("fa-IR")}
+                    </span>
+                    <span className="text-xs text-gray-500">
+                        روز از تصمیم شروعمون گذشته
+                    </span>
+                    </div>
 
-    {/* یک جداکننده کوچک فقط برای دسکتاپ (اختیاری - اگر دوست داشتید) */}
-    {/* <div className="hidden md:block w-[1px] h-8 bg-white/10"></div> */}
+                    {/* یک جداکننده کوچک فقط برای دسکتاپ (اختیاری - اگر دوست داشتید) */}
+                    {/* <div className="hidden md:block w-[1px] h-8 bg-white/10"></div> */}
 
-    {/* بخش دوم: تاریخ شمسی */}
-    <div className="flex flex-col justify-center items-start">
-      <span className="text-white font-bold text-lg md:text-base">
-        {calculateDaysPassed(infoData.stablishment_date).persianDate}
-      </span>
-      <span className="text-xs text-gray-500 mb-1">
-        تاریخ اولین قدم
-      </span>
-    </div>
-  </div>
-)}
+                    {/* بخش دوم: تاریخ شمسی */}
+                    <div className="flex flex-col justify-center items-start">
+                    <span className="text-white font-bold text-lg md:text-base">
+                        {calculateDaysPassed(infoData.stablishment_date).persianDate}
+                    </span>
+                    <span className="text-xs text-gray-500 mb-1">
+                        تاریخ اولین قدم
+                    </span>
+                    </div>
+                </div>
+                )}
                   {/* متن با آیکون نقل قول اصلاح شده */}
                   <div className="relative pt-2">
                     {/* Decorative quote icon - Position fixed for mobile */}
@@ -259,11 +263,11 @@ const About = () => {
 
       {/* ================= TEAM SECTION ================= */}
       {peopleList.length > 0 && (
-        <section className="py-24 px-6 relative border-t border-white/5">
+        <section className="py-24 px-6 relative">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16 space-y-4">
               <span className="text-noir-tea font-bold tracking-wider uppercase">
-                تیم ما
+                درباره
               </span>
               <h3 className="text-4xl md:text-5xl font-heading font-black text-white">
                 خالقینِ <span className="text-gray-500">این روایت</span>
@@ -368,7 +372,7 @@ const About = () => {
 
       {/* ================= GUESTS SECTION ================= */}
       {guestsList.length > 0 && (
-        <section className="py-24 px-6 bg-noir-bg border-t border-white/5">
+        <section className="py-24 px-6 bg-noir-bg">
           <div className="max-w-6xl mx-auto text-center">
             <h3 className="text-3xl font-heading font-black text-white mb-2">
               مهمان‌های ما
@@ -488,40 +492,64 @@ const About = () => {
         </div>
       )}
 
-      {/* ================= DONATION SECTION ================= */}
+
+{/* ================= DONATION SECTION (FIXED ICONS) ================= */}
       {donationLinks.length > 0 && (
-        <section className="py-20 px-6 mt-8 border-t border-white/5 bg-noir-bg">
-          <div className="max-w-4xl mx-auto text-center">
-            <FaCoffee className="text-noir-tea text-4xl mx-auto mb-4" />
-            <h3 className="text-3xl font-heading font-black text-white mb-4">
-              حمایت از پادکست
-            </h3>
-            <p className="text-gray-400 text-sm mb-10 max-w-lg mx-auto leading-relaxed">
-              برای روشن ماندن چراغ این خانه و شنیده شدن داستان‌های بیشتر،
-              می‌توانید ما را حمایت کنید.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4">
+        <section className="relative py-28 px-6 mt-12 overflow-hidden">
+          {/* Background Ambient Glow */}
+          {/* <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-noir-tea/5 rounded-full blur-[100px] pointer-events-none"></div> */}
+
+          <div className="relative z-10 max-w-5xl mx-auto">
+            {/* Title Section */}
+            <div className="text-center mb-16 space-y-4">
+              <div className="inline-flex items-center justify-center p-3">
+                <FaHeart className="text-red-500 text-xl animate-pulse" />
+              </div>
+              <h3 className="text-4xl md:text-5xl font-heading font-black text-white drop-shadow-lg">
+                همراهِ <span className="text-noir-tea">مسیر ما</span> باشید
+              </h3>
+              <p className="text-gray-400 text-base md:text-lg max-w-xl mx-auto leading-relaxed font-light">
+                شنیده شدن داستان‌های بیشتر نیازمند حمایت شماست.
+                <br className="hidden md:block" />
+                کمک کنید تا چراغ این خانه روشن بماند.
+              </p>
+            </div>
+
+            {/* Donation Cards Grid */}
+            <div className="flex flex-wrap justify-center gap-6">
               {donationLinks.map((link) => (
                 <a
                   key={link.id}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center gap-3 bg-noir-surface border border-white/10 px-6 py-3 rounded-full hover:bg-noir-tea hover:border-noir-tea hover:text-black transition-all duration-300 min-w-[180px] justify-center"
+                  className="group relative flex items-center gap-4 bg-noir-surface/70 backdrop-blur-sm px-6 py-4 rounded-2xl 
+                             transition-all duration-300 hover:border-noir-tea/50 hover:bg-noir-surface hover:-translate-y-1 hover:shadow-[0_10px_40px_-10px_rgba(0,0,0,0.5)]
+                             min-w-[280px] flex-1 md:flex-none justify-between overflow-hidden"
                 >
-                  {link.icon ? (
-                    <img
-                      src={link.icon}
-                      alt={link.platform_name}
-                      className="w-5 h-5 object-contain filter group-hover:brightness-0"
-                    />
-                  ) : (
-                    <FaHeart className="text-red-500 group-hover:text-black text-sm" />
-                  )}
-                  <span className="font-bold text-sm">
-                    {link.platform_name}
-                  </span>
-                  <FaExternalLinkAlt className="text-[10px] opacity-50 group-hover:opacity-100" />
+                  {/* Hover Gradient Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-noir-tea/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+
+                  <div className="flex items-center gap-4 z-10">
+                    {/* ICON CONTAINER - سایز بزرگتر شده */}
+                    <div className="shrink-0 w-14 h-14 rounded-full bg-white/5 flex items-center justify-center border border-white/5 group-hover:border-noir-tea/30 group-hover:bg-noir-tea/10 transition-colors overflow-hidden relative">
+                    {link.icon ? (
+                        <img
+                        src={link.icon}
+                        alt={link.platform_name}
+                        className="w-full h-full object-cover filter group-hover:brightness-110"
+                        />
+                    ) : (
+                        <FaCoffee className="text-2xl text-gray-400 group-hover:text-noir-tea transition-colors" />
+                    )}
+                    </div>
+                                        
+                    <span className="font-bold text-gray-200 text-lg group-hover:text-white transition-colors">
+                      {link.platform_name}
+                    </span>
+                  </div>
+
+                  {/* <FaExternalLinkAlt className="text-sm text-gray-600 group-hover:text-noir-tea transform group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300 z-10" /> */}
                 </a>
               ))}
             </div>
@@ -529,7 +557,7 @@ const About = () => {
         </section>
       )}
 
-      <Footer />
+      <Footer socials={socialsData} />
     </div>
   );
 };

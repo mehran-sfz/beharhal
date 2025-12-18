@@ -1,7 +1,7 @@
 // src/pages/BlogPost.jsx
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { getBlogPostBySlug, getSiteImages } from '../api/services';
+import { getBlogPostBySlug, getSiteImages, getPodcastSocialsData } from '../api/services';
 import { FaArrowRight, FaCalendarAlt, FaUser, FaClock, FaShareAlt, FaTelegramPlane, FaCheck } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 
@@ -16,9 +16,11 @@ const BlogPost = () => {
     const [siteImages, setSiteImages] = useState(null);
     const [loading, setLoading] = useState(true);
     const [isCopied, setIsCopied] = useState(false);
+    const [socialsData, setSocialsData] = useState(null);
 
     useEffect(() => {
         getSiteImages().then(res => setSiteImages(res.data)).catch(console.error);
+        getPodcastSocialsData().then(res => setSocialsData(res.data)).catch(console.error);
     }, []);
 
     useEffect(() => {
@@ -82,7 +84,7 @@ const BlogPost = () => {
     if (loading) {
         return (
             <div className="w-full min-h-screen bg-noir-bg flex flex-col" dir="rtl">
-                <Header logoUrl={siteImages?.logo} />
+                <Header logoUrl={siteImages?.logo} socials={socialsData} />
                 <div className="flex-grow flex items-center justify-center">
                     <div className="w-12 h-12 border-4 border-noir-tea border-t-transparent rounded-full animate-spin"></div>
                 </div>
@@ -95,7 +97,7 @@ const BlogPost = () => {
 
     return (
         <div className="w-full min-h-screen bg-noir-bg text-gray-200 font-body flex flex-col selection:bg-noir-tea selection:text-white" dir="rtl">
-            <Header logoUrl={siteImages?.logo} />
+            <Header logoUrl={siteImages?.logo} socials={socialsData} />
 
             <main className="flex-grow pt-32 pb-20 px-6 md:px-16 lg:px-24 relative z-10">
                 <article className="max-w-4xl mx-auto animate-slide-up-smooth">
@@ -217,7 +219,7 @@ const BlogPost = () => {
                 </article>
             </main>
 
-            <Footer />
+            <Footer socials={socialsData} />
         </div>
     );
 };

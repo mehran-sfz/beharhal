@@ -3,7 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { FaBars, FaTimes, FaSpotify, FaApple } from 'react-icons/fa';
 import { Link, useLocation } from 'react-router-dom';
 
-const Header = ({ logoUrl }) => {
+// 1. دریافت prop سوشال
+const Header = ({ logoUrl, socials }) => {
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
@@ -14,12 +15,10 @@ const Header = ({ logoUrl }) => {
     { name: 'درباره ما', href: '/about' },
   ];
 
-  // بستن منو وقتی روت تغییر می‌کند
   useEffect(() => {
     setIsOpen(false);
   }, [location]);
 
-  // جلوگیری از اسکرول وقتی منوی موبایل باز است
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -31,7 +30,6 @@ const Header = ({ logoUrl }) => {
   return (
     <header className="fixed top-0 left-0 w-full z-50 py-6 px-4 md:px-6 transition-all duration-300">
       <div className="max-w-7xl mx-auto">
-        {/* کانتینر اصلی */}
         <div className="bg-noir-surface/60 backdrop-blur-xl border border-white/10 rounded-full px-6 py-3 flex justify-between items-center shadow-2xl shadow-black/20">
             
             {/* Logo */}
@@ -62,12 +60,10 @@ const Header = ({ logoUrl }) => {
                     `}
                     >
                     {link.name}
-                    {/* Animated Underline Effect */}
                     <span className={`absolute bottom-0 right-0 h-[2px] bg-noir-tea transition-all duration-300 ease-out rounded-full
                         ${location.pathname === link.href ? 'w-full' : 'w-0 group-hover:w-full'}
                     `}></span>
                     
-                    {/* Glow effect for active link */}
                     {location.pathname === link.href && (
                         <span className="absolute inset-0 bg-noir-tea/20 blur-lg -z-10 rounded-full scale-150 opacity-0 group-hover:opacity-50 transition-opacity"></span>
                     )}
@@ -75,22 +71,34 @@ const Header = ({ logoUrl }) => {
                 ))}
             </nav>
 
-            {/* Social / Action */}
+            {/* Social / Action (Desktop) */}
             <div className="hidden md:flex items-center gap-5 pl-2 pr-5 mr-2 h-6">
-                <a 
-                    href="#" 
-                    className="text-gray-400 hover:text-[#1DB954] transition-all transform hover:scale-110 duration-300"
-                    title="Spotify"
-                >
-                    <FaSpotify size={20} />
-                </a>
-                <a 
-                    href="#" 
-                    className="text-gray-400 hover:text-white transition-all transform hover:scale-110 duration-300"
-                    title="Apple Podcasts"
-                >
-                    <FaApple size={20} />
-                </a>
+                
+                {/* 2. شرط نمایش اسپاتیفای */}
+                {socials?.spotify_link && (
+                    <a 
+                        href={socials.spotify_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-gray-400 hover:text-[#1DB954] transition-all transform hover:scale-110 duration-300"
+                        title="Spotify"
+                    >
+                        <FaSpotify size={20} />
+                    </a>
+                )}
+
+                {/* 3. شرط نمایش اپل پادکست */}
+                {socials?.apple_podcasts_link && (
+                    <a 
+                        href={socials.apple_podcasts_link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-gray-400 hover:text-white transition-all transform hover:scale-110 duration-300"
+                        title="Apple Podcasts"
+                    >
+                        <FaApple size={20} />
+                    </a>
+                )}
             </div>
 
             {/* Mobile Toggle Button */}
@@ -106,9 +114,7 @@ const Header = ({ logoUrl }) => {
 
       {/* Mobile Menu Overlay */}
       {isOpen && (
-        // تغییرات اینجاست: حذف backdrop-blur و استفاده از bg-noir-bg خالص (یا bg-black)
         <div className="fixed inset-0 w-full h-screen bg-noir-bg z-40 flex flex-col items-center justify-center animate-fade-in">
-             {/* Close Button */}
              <button 
                 className="absolute top-8 left-8 text-gray-400 hover:text-white transition-colors p-2 border border-white/10 rounded-full"
                 onClick={() => setIsOpen(false)}
@@ -138,9 +144,31 @@ const Header = ({ logoUrl }) => {
                 ))}
              </nav>
 
+             {/* 4. لینک‌های موبایل */}
              <div className="flex items-center gap-8 mt-12 border-t border-white/5 pt-8 w-1/2 justify-center">
-                <a href="#" className="text-gray-500 hover:text-[#1DB954] transition-transform hover:scale-125"><FaSpotify size={32} /></a>
-                <a href="#" className="text-gray-500 hover:text-white transition-transform hover:scale-125"><FaApple size={32} /></a>
+                
+                {socials?.spotify_link && (
+                    <a 
+                        href={socials.spotify_link} 
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-gray-500 hover:text-[#1DB954] transition-transform hover:scale-125"
+                    >
+                        <FaSpotify size={32} />
+                    </a>
+                )}
+                
+                {socials?.apple_podcasts_link && (
+                    <a 
+                        href={socials.apple_podcasts_link} 
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-gray-500 hover:text-white transition-transform hover:scale-125"
+                    >
+                        <FaApple size={32} />
+                    </a>
+                )}
+
              </div>
         </div>
       )}

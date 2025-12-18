@@ -1,6 +1,6 @@
 // src/pages/Blog.jsx
 import React, { useEffect, useState, useRef } from 'react';
-import { getBlogPosts, getSiteImages } from '../api/services';
+import { getBlogPosts, getSiteImages, getPodcastSocialsData } from '../api/services';
 import { Link } from 'react-router-dom';
 import { FaSearch, FaChevronLeft, FaChevronRight, FaChevronDown, FaCheck, FaCalendarAlt, FaPenNib, FaArrowLeft } from 'react-icons/fa';
 
@@ -81,7 +81,8 @@ const Blog = () => {
     const [posts, setPosts] = useState([]);
     const [siteImages, setSiteImages] = useState(null);
     const [loading, setLoading] = useState(true);
-    
+    const [socialsData, setSocialsData] = useState(null);
+
     // Filters
     const [search, setSearch] = useState('');
     const [page, setPage] = useState(1);
@@ -90,7 +91,9 @@ const Blog = () => {
 
     useEffect(() => {
         getSiteImages().then(res => setSiteImages(res.data)).catch(console.error);
-    }, []);
+        getPodcastSocialsData().then(res => setSocialsData(res.data)).catch(console.error);
+    },
+    []);
 
     useEffect(() => {
         const fetchPosts = async () => {
@@ -141,7 +144,7 @@ const Blog = () => {
 
     return (
         <div className="w-full min-h-screen bg-noir-bg text-gray-200 font-body flex flex-col selection:bg-noir-tea selection:text-white" dir="rtl">
-            <Header logoUrl={siteImages?.logo} />
+            <Header logoUrl={siteImages?.logo} socials={socialsData} />
 
             {/* --- Page Header --- */}
             <div className="pt-32 pb-8 px-6 text-center relative">
@@ -292,7 +295,7 @@ const Blog = () => {
                 )}
             </div>
 
-            <Footer />
+            <Footer socials={socialsData} />
         </div>
     );
 };

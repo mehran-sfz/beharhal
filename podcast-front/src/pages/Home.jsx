@@ -1,6 +1,6 @@
 // podcast-front/src/pages/Home.jsx
 import React, { useEffect, useState } from 'react';
-import { getLatestEpisode, getSummaryEpisodes, getSiteImages, getInfoData, getRecentBlogPosts, getPeopleData } from '../api/services';
+import { getLatestEpisode, getSummaryEpisodes, getSiteImages, getInfoData, getRecentBlogPosts, getHostsData, getPodcastSocialsData } from '../api/services';
 import { useAudio } from '../context/AudioContext';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
@@ -20,19 +20,21 @@ const Home = () => {
     const [blogPosts, setBlogPosts] = useState([]);
     const [peopleList, setPeopleList] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [socialsData, setSocialsData] = useState(null);
     
     const { playEpisode, isPlaying, currentEpisode } = useAudio();
 
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const [latestRes, summaryRes, imagesRes, infoRes, blogRes, peopleRes] = await Promise.all([
+                const [latestRes, summaryRes, imagesRes, infoRes, blogRes, peopleRes, socialsRes] = await Promise.all([
                     getLatestEpisode(),
                     getSummaryEpisodes(),
                     getSiteImages(),
                     getInfoData(),
                     getRecentBlogPosts(),
-                    getPeopleData()
+                    getHostsData(),
+                    getPodcastSocialsData()
                 ]);
 
                 // ===============================================
@@ -84,6 +86,7 @@ const Home = () => {
                 }
 
                 setBlogPosts(blogRes.data);
+                setSocialsData(socialsRes.data);
 
             } catch (error) {
                 console.error("Error loading data:", error);
@@ -99,7 +102,7 @@ const Home = () => {
     return (
         <div className="w-full bg-noir-bg text-noir-text overflow-x-hidden selection:bg-noir-tea selection:text-white" dir="rtl">
             
-            <Header logoUrl={siteImages?.logo} />
+            <Header logoUrl={siteImages?.logo} socials={socialsData} />
 
             {/* ================= HERO SECTION ================= */}
             <section className="relative w-full h-screen flex items-center overflow-hidden">
@@ -171,7 +174,7 @@ const Home = () => {
             {/* ================= FEEDBACK SECTION ================= */}
             <FeedbackSection />
             
-            <Footer />
+            <Footer socials={socialsData} />
         </div>
     );
 };

@@ -4,7 +4,7 @@ from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
 # Import views from apps
-from core.views import PersonViewSet, DonationLinkViewSet, PodcastInfoView, SiteImagesAPIView
+from core.views import PersonViewSet, DonationLinkViewSet, PodcastInfoView, SiteImagesAPIView, PodcastSocialsView
 from podcast.views import EpisodeViewSet
 from blog.views import BlogPostViewSet
 from communication.views import FeedbackCreateView, CollaborationCreateView, GuestViewSet
@@ -39,6 +39,7 @@ urlpatterns = [
     
     # Custom API endpoints (not using ViewSets)
     path('api/info/', PodcastInfoView.as_view(), name='podcast-info'),
+    path('api/socials/', PodcastSocialsView.as_view(), name='podcast-socials'),
     path('api/contact/feedback/', FeedbackCreateView.as_view(), name='submit-feedback'),
     path('api/contact/collaborate/', CollaborationCreateView.as_view(), name='submit-collab'),
     path('api/site-images/', SiteImagesAPIView.as_view(), name='api-site-images'),

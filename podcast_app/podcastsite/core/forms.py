@@ -15,6 +15,9 @@ class PodcastInfoForm(forms.ModelForm):
             'telegram_link': forms.URLInput(attrs={'class': 'form-control'}),
             'castbox_link': forms.URLInput(attrs={'class': 'form-control'}),
             'spotify_link': forms.URLInput(attrs={'class': 'form-control'}),
+            'x_link': forms.URLInput(attrs={'class': 'form-control'}),
+            'apple_podcasts_link': forms.URLInput(attrs={'class': 'form-control'}),
+            'youtube_link': forms.URLInput(attrs={'class': 'form-control'}),
         }
 
 
