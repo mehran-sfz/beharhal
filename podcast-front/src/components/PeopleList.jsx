@@ -13,7 +13,7 @@ const PeopleList = ({ people }) => {
                 {/* --- Section Header --- */}
                 <div className="text-center mb-16 space-y-3">
                     <span className="inline-block px-3 py-1 rounded-full bg-noir-tea/10 text-noir-tea text-xs font-bold tracking-wider border border-noir-tea/20">
-                        تیم ما
+        میزبان‌ها             
                     </span>
                     <h2 className="font-heading font-black text-3xl md:text-5xl text-white">
                         خالقینِ <span className="text-gray-500">روایت‌ها</span>

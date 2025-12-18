@@ -54,6 +54,28 @@
     .custom-file-input { font-size: 0.8rem; width: 100%; }
     
     .help-text { font-size: 0.75rem; color: var(--text-muted); margin-top: 5px; }
+
+
+    /* اضافه کردن این بخش به استایل‌ها */
+    .file-wrapper {
+        width: 100%;               /* اطمینان از اینکه عرض کامل را می‌گیرد */
+        overflow-wrap: break-word; /* استاندارد جدید برای شکستن کلمات */
+        word-break: break-all;     /* مهم: این دستور رشته‌های طولانی مثل هش را می‌شکند */
+        font-size: 0.8rem;         /* کمی کوچک‌تر کردن فونت برای زیبایی */
+        margin-top: 10px;
+        text-align: center;        /* وسط‌چین کردن متن و دکمه */
+    }
+
+    /* استایل اختیاری برای لینک فایل فعلی تا زیباتر شود */
+    .file-wrapper a {
+        display: inline-block;
+        margin-bottom: 5px;
+        color: #3b82f6; /* رنگ آبی */
+        text-decoration: none;
+    }
+
+
+    
 </style>
 {% endblock %}
 

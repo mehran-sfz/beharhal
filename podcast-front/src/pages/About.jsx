@@ -266,9 +266,15 @@ const About = () => {
         <section className="py-24 px-6 relative">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-16 space-y-4">
-              <span className="text-noir-tea font-bold tracking-wider uppercase">
-                درباره
-              </span>
+<div className="flex items-center justify-center gap-3">
+  <span className="w-8 h-[1px] bg-noir-tea"></span>
+  
+  <span className="text-noir-tea font-bold tracking-wider uppercase">
+    درباره
+  </span>
+  
+  <span className="w-8 h-[1px] bg-noir-tea"></span>
+</div>
               <h3 className="text-4xl md:text-5xl font-heading font-black text-white">
                 خالقینِ <span className="text-gray-500">این روایت</span>
               </h3>
@@ -278,7 +284,7 @@ const About = () => {
               {peopleList.map((person) => (
                 <div
                   key={person.id}
-                  className="w-full max-w-sm group relative h-auto md:h-[450px] rounded-3xl overflow-hidden bg-black md:bg-noir-surface cursor-pointer perspective-1000 flex flex-col md:block"
+                  className="w-full max-w-xs group relative h-auto md:h-[450px] rounded-3xl overflow-hidden bg-black md:bg-noir-surface cursor-pointer perspective-1000 flex flex-col md:block"
                 >
                   {/* Image */}
                   <div className="relative w-full h-64 md:absolute md:inset-0 md:h-full shrink-0 z-0">
@@ -374,9 +380,22 @@ const About = () => {
       {guestsList.length > 0 && (
         <section className="py-24 px-6 bg-noir-bg">
           <div className="max-w-6xl mx-auto text-center">
+
+<div className="flex items-center justify-center gap-3">
+  <span className="w-8 h-[1px] bg-noir-tea"></span>
+  
+
+
+
             <h3 className="text-3xl font-heading font-black text-white mb-2">
               مهمان‌های ما
             </h3>
+
+  
+  <span className="w-8 h-[1px] bg-noir-tea"></span>
+</div>
+  
+
             <p className="text-gray-500 text-sm mb-12">
               با کلیک روی تصاویر، درباره آن‌ها بیشتر بدانید
             </p>
@@ -503,7 +522,20 @@ const About = () => {
             {/* Title Section */}
             <div className="text-center mb-16 space-y-4">
               <div className="inline-flex items-center justify-center p-3">
+
+
+<div className="flex items-center justify-center gap-3">
+  <span className="w-8 h-[1px] bg-noir-tea"></span>
+
+
+
                 <FaHeart className="text-red-500 text-xl animate-pulse" />
+
+
+  <span className="w-8 h-[1px] bg-noir-tea"></span>
+</div>
+
+
               </div>
               <h3 className="text-4xl md:text-5xl font-heading font-black text-white drop-shadow-lg">
                 همراهِ <span className="text-noir-tea">مسیر ما</span> باشید

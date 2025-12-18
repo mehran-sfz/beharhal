@@ -1,5 +1,6 @@
 # core/models.py
 from django.db import models
+from .tools import generate_sha256_name
 
 class PodcastInfo(models.Model):
     # Stores general settings about the podcast/site
@@ -7,7 +8,7 @@ class PodcastInfo(models.Model):
     description = models.TextField()
     how_its_started = models.TextField(blank=True, null=True)
     stablishment_date = models.DateField(blank=True, null=True)
-    main_cover = models.ImageField(upload_to='podcast_assets/')
+    main_cover = models.ImageField(upload_to=generate_sha256_name)
     
     # Social Media for the brand
     instagram_link = models.URLField(blank=True, null=True)
@@ -29,7 +30,7 @@ class DonationLink(models.Model):
     # Links for donation platforms
     platform_name = models.CharField(max_length=50) # e.g., 'Hamibash'
     url = models.URLField()
-    icon = models.ImageField(upload_to='donation_icons/', blank=True, null=True)
+    icon = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True)
     is_active = models.BooleanField(default=True)
 
     def __str__(self):
@@ -46,7 +47,7 @@ class Person(models.Model):
     full_name = models.CharField(max_length=100)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='عضو تیم')
     bio = models.TextField(blank=True)
-    avatar = models.ImageField(upload_to='people_avatars/', blank=True, null=True)
+    avatar = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True)
     
     instagram_url = models.URLField(blank=True, null=True)
     x_url = models.URLField(blank=True, null=True)
@@ -57,25 +58,24 @@ class Person(models.Model):
         return self.full_name
     
     
-    
 class SiteImages(models.Model):
     # 1. Identity
-    logo = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="لوگوی سایت (ترجیحا PNG)")
-    favicon = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="آیکون کوچک مرورگر")
+    logo = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="لوگوی سایت (ترجیحا PNG)")
+    favicon = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="آیکون کوچک مرورگر")
 
     # 2. Backgrounds
-    main_background = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="تصویر پس‌زمینه اصلی (Hero)")
-    middle_background = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="تصویر میانی صفحه (Parallax)")
+    main_background = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="تصویر پس‌زمینه اصلی (Hero)")
+    middle_background = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="تصویر میانی صفحه (Parallax)")
 
     # 3. Tabs / Sections
-    tab_header_1 = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="تصویر هدر تب اول")
-    tab_header_2 = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="تصویر هدر تب دوم")
-    tab_header_3 = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="تصویر هدر تب سوم")
+    tab_header_1 = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="تصویر هدر تب اول")
+    tab_header_2 = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="تصویر هدر تب دوم")
+    tab_header_3 = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="تصویر هدر تب سوم")
 
     # 4. Spares (Zapas)
-    promo_banner = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="بنر تبلیغاتی یا زاپاس ۱")
-    extra_image_1 = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="تصویر زاپاس ۲")
-    extra_image_2 = models.ImageField(upload_to='site_assets/', blank=True, null=True, help_text="تصویر زاپاس ۳")
+    promo_banner = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="بنر تبلیغاتی یا زاپاس ۱")
+    extra_image_1 = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="تصویر زاپاس ۲")
+    extra_image_2 = models.ImageField(upload_to=generate_sha256_name, blank=True, null=True, help_text="تصویر زاپاس ۳")
 
     class Meta:
         verbose_name_plural = "Site Images"
