@@ -28,7 +28,7 @@ services:
     restart: always
     command: gunicorn podcast.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile - --error-logfile -
     ports:
-      - "8000:8000"
+      - "8080:8000"
     volumes:
       - ./podcastsite:/usr/src/app
       - static_volume:/usr/src/app/staticfiles
