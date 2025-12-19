@@ -205,6 +205,7 @@ STORAGES = {
 }
 
 
+RSS_URL = os.getenv("RSS_URL", "https://example.com/rss")
 
 CRONJOBS = [
     ('0 */4 * * *', 'django.core.management.call_command', ['sync_rss']),

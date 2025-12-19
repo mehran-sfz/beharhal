@@ -26,7 +26,7 @@ services:
       dockerfile: Dockerfile
     container_name: podcast_web
     restart: always
-    command: gunicorn podcast.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile - --error-logfile -
+    command: gunicorn podcastsite.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile - --error-logfile -
     ports:
       - "8080:8000"
     volumes:

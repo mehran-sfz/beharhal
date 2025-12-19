@@ -2,13 +2,18 @@ import feedparser
 from dateutil import parser as date_parser
 from django.core.management.base import BaseCommand
 from podcast.models import Episode
+from podcastsite.settings import RSS_URL
 
 class Command(BaseCommand):
     help = 'Syncs episodes from Anchor/Spotify RSS feed using update_or_create'
 
     def handle(self, *args, **options):
         # Your podcast RSS feed URL
-        rss_url = "https://anchor.fm/s/56df50d8/podcast/rss"
+        rss_url = RSS_URL
+        
+        if not rss_url:
+            self.stderr.write("RSS_URL is not configured.")
+            return
         
         self.stdout.write(f"Starting sync from {rss_url}...")
         
