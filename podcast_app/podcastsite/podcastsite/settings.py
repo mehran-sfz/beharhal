@@ -7,17 +7,55 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+# -----------------------------------------------------------------------------
+# Security Settings
+# -----------------------------------------------------------------------------
+SECRET_KEY = os.getenv(
+    "SECRET_KEY", "django-insecure-change-me-in-prod"
+)
+DEBUG = os.getenv("DEBUG", "True") == "True"
+ALLOWED_HOSTS = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+SECRET_PATH = os.getenv("SECRET_PATH", "batbatbat")
+IS_HTTPS_USED = os.getenv("IS_HTTPS_USED", "False") == "True"
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-06p-a!a-%i02*sl!rbh3xxsm$bdna4^3(1f)p7a8wtdbnnxg3b'
+if IS_HTTPS_USED:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-CORS_ALLOW_ALL_ORIGINS = True
+    if ALLOWED_HOSTS != ["*"]:
+        CSRF_COOKIE_SECURE = True
+        SESSION_COOKIE_SECURE = True
+        CSRF_TRUSTED_ORIGINS = [f"https://{host.strip()}" for host in ALLOWED_HOSTS]
+else:
+    CSRF_COOKIE_SECURE = False
+    SESSION_COOKIE_SECURE = False
+    CSRF_TRUSTED_ORIGINS = []
 
-ALLOWED_HOSTS = []
+# Authentication Redirects
+LOGIN_URL = '/login/'
+LOGIN_REDIRECT_URL = '/panel/dashboard/'
+LOGOUT_REDIRECT_URL = '/login/'
+
+# --- CORS SETTINGS (For React) ---
+# Allow requests from your React app (usually running on localhost:3000 or 5173)
+CORS_ALLOWED_ORIGINS = [
+    "http://localhost:3000",
+    "http://localhost:5173",
+]
+
+DOMAIN_NAME = os.getenv("DOMAIN_NAME")
+if DOMAIN_NAME:
+    DOMAIN_NAME = DOMAIN_NAME.strip()
+    
+    CORS_ALLOWED_ORIGINS.extend([
+        f"https://{DOMAIN_NAME}",       # https://example.com
+        f"https://www.{DOMAIN_NAME}",   # https://www.example.com
+        f"http://{DOMAIN_NAME}",        # http://example.com 
+    ])
+
+
+# CSRF life time
+CSRF_COOKIE_AGE = 48 * 60 * 60  # 48 hours in seconds
+
 
 
 # Application definition
@@ -91,11 +129,6 @@ WSGI_APPLICATION = 'podcastsite.wsgi.application'
 
 
 # Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
-# Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-
 if os.getenv("USE_SQLITE_DB_FOR_DEVELOPMENT", "False") == "True":
     DATABASES = {
         'default': {
@@ -148,16 +181,10 @@ USE_TZ = True
 
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/5.2/howto/static-files/
-
-STATIC_URL = 'static/'
-
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
-
 
 
 # --- Static & Media Files ---
@@ -178,12 +205,7 @@ STORAGES = {
 }
 
 
-LOGIN_URL = '/login/'
-LOGIN_REDIRECT_URL = '/panel/dashboard/'
-LOGOUT_REDIRECT_URL = '/login/'
 
-
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
+CRONJOBS = [
+    ('0 */4 * * *', 'django.core.management.call_command', ['sync_rss']),
 ]

@@ -1,0 +1,50 @@
+services:
+  # -----------------------------------------------------------------------------
+  # Database (PostgreSQL)
+  # -----------------------------------------------------------------------------
+  podcast_db:
+    image: postgres:15-alpine
+    container_name: podcast_db
+    restart: always
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    env_file:
+      - .env
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    networks:
+      - app_network
+
+  # -----------------------------------------------------------------------------
+  # Backend (Django) -> Port 8000 Exposed
+  # -----------------------------------------------------------------------------
+  podcast_web:
+    build:
+      context: ./podcastsite
+      dockerfile: Dockerfile
+    container_name: podcast_web
+    restart: always
+    command: gunicorn podcast.wsgi:application --bind 0.0.0.0:8000 --workers 3 --timeout 60 --access-logfile - --error-logfile -
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./podcastsite:/usr/src/app
+      - static_volume:/usr/src/app/staticfiles
+      - media_volume:/usr/src/app/media
+    env_file:
+      - .env
+    depends_on:
+      - podcast_db
+    networks:
+      - app_network
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:
+
+networks:
+  app_network:
+    driver: bridge
