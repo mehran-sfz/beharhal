@@ -81,6 +81,8 @@ const Blog = () => {
     const [posts, setPosts] = useState([]);
     const [siteImages, setSiteImages] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [retry, setRetry] = useState(0);
     const [socialsData, setSocialsData] = useState(null);
 
     // Filters
@@ -96,34 +98,37 @@ const Blog = () => {
     []);
 
     useEffect(() => {
+        const controller = new AbortController();
         const fetchPosts = async () => {
             setLoading(true);
+            setLoadError(false);
             try {
                 const params = {
                     page: page,
                     search: search || undefined,
                     date_range: dateFilter !== 'all' ? dateFilter : undefined, 
                 };
-                const res = await getBlogPosts(params);
+                const res = await getBlogPosts(params, controller.signal);
+                if (controller.signal.aborted) return;
                 
                 const data = res.data.results || res.data;
                 setPosts(data);
                 
                 const count = res.data.count || data.length;
                 setTotalPages(Math.ceil(count / 20) || 1); 
-            } catch (error) {
-                console.error("Error fetching blog posts:", error);
+            } catch {
+                if (!controller.signal.aborted) setLoadError(true);
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) setLoading(false);
             }
         };
 
-        const timeoutId = setTimeout(() => {
-            fetchPosts();
-        }, 500);
-
-        return () => clearTimeout(timeoutId);
-    }, [page, search, dateFilter]);
+        const timer = setTimeout(fetchPosts, search.trim() ? 250 : 0);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [page, search, dateFilter, retry]);
 
     const handleSearch = (e) => {
         setSearch(e.target.value);
@@ -166,7 +171,8 @@ const Blog = () => {
                             <FaSearch className="text-gray-500 group-focus-within:text-noir-tea transition-colors text-lg" />
                         </div>
                         <input 
-                            type="text" 
+                            type="search"
+                            aria-label="جستجو"
                             placeholder="جستجو در مقالات..." 
                             value={search}
                             onChange={handleSearch}
@@ -186,7 +192,12 @@ const Blog = () => {
 
             {/* --- Blog Grid --- */}
             <div className="px-4 md:px-8 max-w-[1400px] mx-auto w-full flex-grow pb-20">
-                {loading ? (
+                {loadError ? (
+                    <div className="behar-card py-12 px-4 text-center" role="status">
+                        <p>ارتباط با سرور برقرار نشد.</p>
+                        <button type="button" className="mt-4 text-noir-tea underline" onClick={() => setRetry((value) => value + 1)}>تلاش دوباره</button>
+                    </div>
+                ) : loading ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                             <div key={n} className="bg-noir-surface/30 rounded-2xl h-80 animate-pulse border border-white/5"></div>
@@ -197,7 +208,7 @@ const Blog = () => {
                         {posts.map((post) => (
                             <div 
                                 key={post.id} 
-                                className="group flex flex-col bg-noir-surface/30 border border-white/5 rounded-2xl p-3 hover:bg-noir-surface/60 hover:border-noir-tea/20 transition-all duration-500 ease-out h-full hover:shadow-2xl hover:shadow-black/50"
+                                className="group flex flex-col behar-card p-3 hover:bg-noir-surface/60 hover:border-noir-tea/20 transition-all duration-500 ease-out h-full hover:shadow-2xl hover:shadow-black/50"
                             >
                                 {/* Image Area */}
                                 <Link 
@@ -206,9 +217,10 @@ const Blog = () => {
                                     style={{ WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}
                                 >
                                     <img 
+                                        loading="lazy" decoding="async"
                                         src={post.cover_image || post.image} 
                                         alt={post.title} 
-                                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 will-change-transform" 
+                                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 "
                                     />
                                     
                                     {/* Date Badge */}
@@ -270,8 +282,8 @@ const Blog = () => {
                 )}
 
                 {/* --- Pagination --- */}
-                {totalPages > 1 && (
-                    <div className="flex justify-center items-center gap-3 mt-16 font-heading">
+                {!loadError && totalPages > 1 && (
+                    <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 mt-10 font-heading">
                         <button 
                             disabled={page === 1}
                             onClick={() => { setPage(p => p - 1); window.scrollTo({top: 0, behavior: 'smooth'}); }}

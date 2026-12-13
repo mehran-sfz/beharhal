@@ -1,6 +1,6 @@
 // src/pages/BlogPost.jsx
 import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { getBlogPostBySlug, getSiteImages, getPodcastSocialsData } from '../api/services';
 import { FaArrowRight, FaCalendarAlt, FaUser, FaClock, FaShareAlt, FaTelegramPlane, FaCheck } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
@@ -10,11 +10,13 @@ import Footer from '../components/Footer';
 
 const BlogPost = () => {
     const { slug } = useParams();
-    const navigate = useNavigate();
     
-    const [post, setPost] = useState(null);
+    const [result, setResult] = useState(null);
+    const [retry, setRetry] = useState(0);
+    const current = result?.slug === slug && result.retry === retry ? result : null;
+    const post = current?.post;
+    const loading = !current;
     const [siteImages, setSiteImages] = useState(null);
-    const [loading, setLoading] = useState(true);
     const [isCopied, setIsCopied] = useState(false);
     const [socialsData, setSocialsData] = useState(null);
 
@@ -24,20 +26,14 @@ const BlogPost = () => {
     }, []);
 
     useEffect(() => {
-        const fetchPost = async () => {
-            setLoading(true);
-            try {
-                const res = await getBlogPostBySlug(slug);
-                setPost(res.data);
-            } catch (error) {
-                console.error("Error fetching blog post:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchPost();
-    }, [slug, navigate]);
+        const controller = new AbortController();
+        getBlogPostBySlug(slug, controller.signal).then(({ data }) => {
+            if (!controller.signal.aborted) setResult({ slug, retry, post: data });
+        }).catch((error) => {
+            if (!controller.signal.aborted) setResult({ slug, retry, notFound: error.response?.status === 404 });
+        });
+        return () => controller.abort();
+    }, [slug, retry]);
 
     const getAuthorName = () => {
         if (!post.author) return 'ادمین';
@@ -64,13 +60,13 @@ const BlogPost = () => {
     const handleTelegramShare = () => {
         const textToSend = `${shareTitle}\n\n${shareText}`;
         const url = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(textToSend)}`;
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
     };
 
     const handleXShare = () => {
         const textToSend = `${shareTitle}\n\n${shareText}\n\n${shareUrl}`;
         const url = `https://x.com/intent/tweet?text=${encodeURIComponent(textToSend)}`;
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener,noreferrer');
     };
 
     const handleCopyLink = () => {
@@ -93,7 +89,19 @@ const BlogPost = () => {
         );
     }
 
-    if (!post) return null;
+    if (!post) return (
+        <div className="min-h-screen flex flex-col" dir="rtl">
+            <Header logoUrl={siteImages?.logo} socials={socialsData} />
+            <main className="flex-1 mx-auto max-w-lg w-full px-5 pt-32 pb-12 text-center">
+                <div className="behar-card p-6">
+                    <h1 className="text-xl">{current.notFound ? 'این نوشته پیدا نشد.' : 'دریافت نوشته ممکن نشد.'}</h1>
+                    {!current.notFound && <button type="button" className="mt-4 ml-4 text-noir-tea underline" onClick={() => setRetry((value) => value + 1)}>تلاش دوباره</button>}
+                    <Link to="/blog" className="mt-4 inline-block text-noir-tea underline">بازگشت به وبلاگ</Link>
+                </div>
+            </main>
+            <Footer socials={socialsData} />
+        </div>
+    );
 
     return (
         <div className="w-full min-h-screen bg-noir-bg text-gray-200 font-body flex flex-col selection:bg-noir-tea selection:text-white" dir="rtl">

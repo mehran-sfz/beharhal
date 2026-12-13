@@ -3,7 +3,7 @@ import client from './client';
 
 export const getLatestEpisode = () => client.get('api/episodes/latest/');
 export const getSummaryEpisodes = () => client.get('api/episodes/summary/');
-export const getEpisodes = (params) => client.get('api/episodes/', { params });
+export const getEpisodes = (params, signal) => client.get('api/episodes/', { params, signal });
 export const getSiteImages = (params) => client.get('api/site-images/', { params });
 export const getAvailableSeasons = () => client.get('api/episodes/seasons/');
 export const getInfoData = () => client.get('api/info/');
@@ -12,8 +12,8 @@ export const getHostsData = () => client.get('api/people/', { params: { role: 'Ù
 export const getDonationlinksData = () => client.get('api/donations/');
 
 export const getRecentBlogPosts = () => client.get('api/blog/recent/');
-export const getBlogPosts = (params) => client.get('api/blog/', { params });
-export const getBlogPostBySlug = (slug) => {return client.get(`api/blog/${slug}/`); };
+export const getBlogPosts = (params, signal) => client.get('api/blog/', { params, signal });
+export const getBlogPostBySlug = (slug, signal) => client.get(`api/blog/${encodeURIComponent(slug)}/`, { signal });
 
 export const submitFeedback = (data) => client.post('api/contact/feedback/', data);
 

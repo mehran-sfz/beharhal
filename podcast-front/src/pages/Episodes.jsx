@@ -4,6 +4,7 @@ import { getEpisodes, getSiteImages, getAvailableSeasons, getPodcastSocialsData 
 import { useAudio } from '../context/AudioContext';
 import { FaSearch, FaChevronLeft, FaChevronRight, FaChevronDown, FaCheck, FaPlay, FaPause, FaCalendarAlt, FaHeadphones } from 'react-icons/fa';
 
+import EpisodeCover from '../components/EpisodeCover';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
 
@@ -80,6 +81,8 @@ const Episodes = () => {
     const [siteImages, setSiteImages] = useState(null);
     const [availableSeasons, setAvailableSeasons] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
+    const [retry, setRetry] = useState(0);
     const [socialsData, setSocialsData] = useState(null);
     
     // Filters
@@ -97,30 +100,33 @@ const Episodes = () => {
     }, []);
 
     useEffect(() => {
+        const controller = new AbortController();
         const fetchEpisodes = async () => {
             setLoading(true);
+            setLoadError(false);
             try {
                 const params = {
                     page: page,
                     search: search || undefined,
                     season_number: season || undefined
                 };
-                const res = await getEpisodes(params);
+                const res = await getEpisodes(params, controller.signal);
+                if (controller.signal.aborted) return;
                 setEpisodes(res.data.results);
                 setTotalPages(Math.ceil(res.data.count / 20)); 
-            } catch (error) {
-                console.error("Error fetching episodes:", error);
+            } catch {
+                if (!controller.signal.aborted) setLoadError(true);
             } finally {
-                setLoading(false);
+                if (!controller.signal.aborted) setLoading(false);
             }
         };
 
-        const timeoutId = setTimeout(() => {
-            fetchEpisodes();
-        }, 500);
-
-        return () => clearTimeout(timeoutId);
-    }, [page, search, season]);
+        const timer = setTimeout(fetchEpisodes, search.trim() ? 250 : 0);
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [page, search, season, retry]);
 
     const handleSearch = (e) => {
         setSearch(e.target.value);
@@ -156,7 +162,8 @@ const Episodes = () => {
                             <FaSearch className="text-gray-500 group-focus-within:text-noir-tea transition-colors text-lg" />
                         </div>
                         <input 
-                            type="text" 
+                            type="search"
+                            aria-label="جستجو"
                             placeholder="جستجو در عنوان یا توضیحات..." 
                             value={search}
                             onChange={handleSearch}
@@ -177,7 +184,12 @@ const Episodes = () => {
 
             {/* --- Episodes Grid --- */}
             <div className="px-4 md:px-8 max-w-[1400px] mx-auto w-full flex-grow pb-20">
-                {loading ? (
+                {loadError ? (
+                    <div className="behar-card py-12 px-4 text-center" role="status">
+                        <p>ارتباط با سرور برقرار نشد.</p>
+                        <button type="button" className="mt-4 text-noir-tea underline" onClick={() => setRetry((value) => value + 1)}>تلاش دوباره</button>
+                    </div>
+                ) : loading ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                             <div key={n} className="bg-noir-surface/30 rounded-2xl h-80 animate-pulse border border-white/5"></div>
@@ -189,7 +201,7 @@ const Episodes = () => {
                         {episodes.map((ep) => (
                             <div 
                                 key={ep.id} 
-                                className="group flex flex-col bg-noir-surface/30 border border-white/5 rounded-2xl p-3 hover:bg-noir-surface/60 hover:border-noir-tea/20 transition-all duration-500 ease-out h-full hover:shadow-2xl hover:shadow-black/50"
+                                className="group flex flex-col behar-card p-3 hover:bg-noir-surface/60 hover:border-noir-tea/20 transition-all duration-500 ease-out h-full hover:shadow-2xl hover:shadow-black/50"
                             >
                                 {/* Image Area - Fix for Sharp Corners Bug */}
                                 {/* اضافه کردن mask-image برای رفع باگ گوشه‌های تیز در سافاری و کروم */}
@@ -197,12 +209,7 @@ const Episodes = () => {
                                     className="relative aspect-square rounded-xl overflow-hidden mb-4 bg-noir-surface"
                                     style={{ WebkitMaskImage: '-webkit-radial-gradient(white, black)' }} 
                                 >
-                                    <img 
-                                        src={ep.cover_image_url} 
-                                        alt={ep.title} 
-                                        // انیمیشن ملایم‌تر برای عکس
-                                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 will-change-transform" 
-                                    />
+                                    <EpisodeCover src={ep.cover_image_url} className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 " />
                                     
                                     {/* Play Overlay */}
                                     <div 
@@ -277,8 +284,8 @@ const Episodes = () => {
                 )}
 
                 {/* --- Pagination --- */}
-                {totalPages > 1 && (
-                    <div className="flex justify-center items-center gap-3 mt-16 font-heading">
+                {!loadError && totalPages > 1 && (
+                    <div className="flex flex-wrap justify-center items-center gap-2 sm:gap-3 mt-10 font-heading">
                         <button 
                             disabled={page === 1}
                             onClick={() => { setPage(p => p - 1); window.scrollTo({top: 0, behavior: 'smooth'}); }}

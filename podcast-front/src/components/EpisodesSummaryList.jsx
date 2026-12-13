@@ -1,4 +1,5 @@
 // src/components/EpisodesSummaryList.jsx
+import EpisodeCover from './EpisodeCover';
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { FaPlay, FaPause, FaArrowLeft, FaHeadphones, FaCalendarAlt, FaSpotify } from 'react-icons/fa';
@@ -51,7 +52,7 @@ const EpisodesSummaryList = ({ episodes }) => {
                                 {/* Image Section + Overlay Button */}
                                 <div className="w-24 sm:w-28 flex-shrink-0 flex flex-col justify-start">
                                     <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-noir-surface relative shadow-lg border border-white/5 group-image-container">
-                                        <img src={ep.cover_image_url} alt={ep.title} className="w-full h-full object-cover" />
+                                        <EpisodeCover src={ep.cover_image_url} className="w-full h-full object-cover" />
                                         
                                         {/* Play Button Overlay (Fixed on Mobile / Hover on Desktop) */}
                                         <button 

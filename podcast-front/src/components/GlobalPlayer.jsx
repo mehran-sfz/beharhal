@@ -1,12 +1,12 @@
 // src/components/GlobalPlayer.jsx
 import React, { useEffect, useRef, useState } from 'react';
+import EpisodeCover from './EpisodeCover';
 import { useAudio } from '../context/AudioContext';
 import { 
     FaPlay, FaPause, FaXmark, 
     FaVolumeHigh, FaVolumeXmark, 
     FaArrowRotateLeft, FaArrowRotateRight 
 } from 'react-icons/fa6';
-import { motion, AnimatePresence } from 'framer-motion';
 
 const GlobalPlayer = () => {
     const { currentEpisode, isPlaying, setIsPlaying, togglePlay, closePlayer } = useAudio();
@@ -19,23 +19,35 @@ const GlobalPlayer = () => {
     const [isMuted, setIsMuted] = useState(false);
     const [playbackRate, setPlaybackRate] = useState(1);
     const [isHovering, setIsHovering] = useState(false);
+    const [audioError, setAudioError] = useState(false);
+    const source = currentEpisode?.audio_url;
+    const playableDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
 
     // --- Audio Logic ---
     useEffect(() => {
-        if (currentEpisode && audioRef.current) {
-            if (isPlaying) {
-                audioRef.current.play().catch(e => console.log("Play error:", e));
-            } else {
-                audioRef.current.pause();
-            }
-        }
-    }, [currentEpisode, isPlaying]);
+        if (!source) return;
+        const audio = audioRef.current;
+        audio.playbackRate = playbackRate;
+        audio.volume = volume;
+        audio.muted = isMuted;
+    }, [source, playbackRate, volume, isMuted]);
 
     useEffect(() => {
-        if (audioRef.current) {
-            audioRef.current.playbackRate = playbackRate;
+        const audio = audioRef.current;
+        if (!audio || !source) return;
+        if (!isPlaying) {
+            audio.pause();
+            return;
         }
-    }, [playbackRate]);
+        let active = true;
+        audio.play().catch((error) => {
+            if (active && error.name !== 'AbortError') {
+                setAudioError(true);
+                setIsPlaying(false);
+            }
+        });
+        return () => { active = false; };
+    }, [source, isPlaying, setIsPlaying]);
 
     const handleTimeUpdate = () => {
         if (audioRef.current) setCurrentTime(audioRef.current.currentTime);
@@ -57,6 +69,7 @@ const GlobalPlayer = () => {
         if (audioRef.current) {
             audioRef.current.volume = vol;
             setIsMuted(vol === 0);
+            audioRef.current.muted = vol === 0;
         }
     };
 
@@ -73,7 +86,9 @@ const GlobalPlayer = () => {
     };
 
     const skipTime = (seconds) => {
-        if (audioRef.current) audioRef.current.currentTime += seconds;
+        if (audioRef.current && playableDuration) {
+            audioRef.current.currentTime = Math.max(0, Math.min(playableDuration, audioRef.current.currentTime + seconds));
+        }
     };
 
     const toggleSpeed = () => {
@@ -84,7 +99,7 @@ const GlobalPlayer = () => {
     };
 
     const formatTime = (time) => {
-        if (isNaN(time)) return "00:00";
+        if (!Number.isFinite(time)) return "00:00";
         const minutes = Math.floor(time / 60);
         const seconds = Math.floor(time % 60);
         return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
@@ -92,35 +107,30 @@ const GlobalPlayer = () => {
 
     if (!currentEpisode) return null;
 
-    const themeColor = "#ea580c"; 
+    const themeColor = "#e6a668";
 
     return (
-        <AnimatePresence>
-            <motion.div 
-                initial={{ y: 150, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: 150, opacity: 0 }}
-                transition={{ type: "spring", stiffness: 260, damping: 20 }}
-                className="fixed bottom-0 left-0 w-full z-50 px-3 pb-3 md:px-6 md:pb-6 font-sans flex justify-center"
+        <div
+                className="behar-player fixed bottom-0 left-0 w-full z-50 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:px-6 md:pb-6 font-sans flex justify-center"
                 dir="rtl"
             >
                 {/* --- Container --- */}
                 <div 
-                    className="w-full max-w-4xl bg-[#0a0a0a]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-[0_8px_32px_rgba(0,0,0,0.5)] overflow-visible relative group/player"
+                    className="w-full max-w-4xl behar-card shadow-[0_8px_32px_rgba(0,0,0,0.5)] overflow-visible relative group/player"
                     onMouseEnter={() => setIsHovering(true)}
                     onMouseLeave={() => setIsHovering(false)}
                 >
                     
-                    <div className="flex flex-col w-full p-4 gap-3">
+                    <div className="flex flex-col w-full p-2.5 sm:p-4 gap-2 sm:gap-3">
                         
                         {/* --- ROW 1: Progress Bar --- */}
-                        <div className="w-full h-4 flex items-center relative group/progress" dir="ltr">
+                        <div className="w-full h-4 flex items-center relative group/progress rounded-full focus-within:ring-2 focus-within:ring-noir-tea" dir="ltr">
                             {/* Track Background */}
                             <div className="w-full h-1 bg-white/10 rounded-full overflow-visible relative cursor-pointer">
                                 {/* Filled Track */}
                                 <div 
                                     className="h-full rounded-full relative"
-                                    style={{ width: `${(currentTime / duration) * 100}%`, backgroundColor: themeColor }}
+                                    style={{ width: `${playableDuration ? Math.min(100, 100 * currentTime / playableDuration) : 0}%`, backgroundColor: themeColor }}
                                 >
                                     {/* The Knob */}
                                     <div className={`absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-3 h-3 bg-white rounded-full shadow-md transition-transform duration-200 ${isHovering ? 'scale-125' : 'scale-0 group-hover/progress:scale-100'}`} />
@@ -131,8 +141,11 @@ const GlobalPlayer = () => {
                             <input 
                                 type="range" 
                                 min="0" 
-                                max={duration || 100} 
-                                value={currentTime} 
+                                max={playableDuration || 1}
+                                value={Math.min(currentTime, playableDuration)}
+                                disabled={!playableDuration}
+                                step="any"
+                                aria-label="موقعیت پخش"
                                 onChange={handleSeek}
                                 className="absolute top-0 left-0 w-full h-full opacity-0 cursor-pointer z-20"
                             />
@@ -140,14 +153,12 @@ const GlobalPlayer = () => {
 
 
                         {/* --- ROW 2: Main Controls & Info --- */}
-                        <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center justify-between gap-2 sm:gap-4">
 
                             {/* 1. Episode Info (Right) */}
-                            <div className="flex items-center gap-3 w-full md:w-1/3 min-w-0">
-                                <img 
-                                    src={currentEpisode.cover_image_url} 
-                                    alt="Cover" 
-                                    className={`w-12 h-12 rounded-lg object-cover border border-white/5 shadow-sm ${isPlaying ? 'animate-pulse-slow' : ''}`} 
+                            <div className="flex items-center gap-2 w-full md:w-1/3 min-w-0">
+                                <EpisodeCover lazy={false} src={currentEpisode.cover_image_url}
+                                    className={`w-9 h-9 sm:w-12 sm:h-12 shrink-0 rounded-lg object-cover border border-white/5 shadow-sm ${isPlaying ? 'animate-pulse-slow' : ''}`}
                                 />
                                 <div className="flex flex-col min-w-0 justify-center">
                                     <h4 className="text-sm font-bold text-white truncate leading-tight">
@@ -165,18 +176,19 @@ const GlobalPlayer = () => {
                             </div>
 
                             {/* 2. Playback Controls (Center) */}
-                            <div className="flex items-center justify-center gap-3 md:gap-5">
+                            <div className="flex items-center justify-center gap-1 md:gap-3">
                                 <button 
                                     onClick={() => skipTime(10)} 
                                     className="text-gray-400 hover:text-white transition-colors p-2 hidden sm:block active:scale-90"
-                                    title="10s Forward"
+                                    aria-label="۱۰ ثانیه جلو"
                                 >
                                     <FaArrowRotateLeft className="text-lg" />
                                 </button>
 
                                 <button 
-                                    onClick={togglePlay}
-                                    className="w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 text-white shadow-lg shadow-orange-500/20 border border-white/10"
+                                    onClick={() => { setAudioError(false); togglePlay(); }}
+                                    aria-label={isPlaying ? "مکث" : "پخش"}
+                                    className="w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95 text-black shadow-lg shadow-black/20 border border-white/10"
                                     style={{ backgroundColor: themeColor }}
                                 >
                                     {isPlaying ? <FaPause className="text-lg" /> : <FaPlay className="text-lg ml-0.5" />}
@@ -185,7 +197,7 @@ const GlobalPlayer = () => {
                                 <button 
                                     onClick={() => skipTime(-10)} 
                                     className="text-gray-400 hover:text-white transition-colors p-2 hidden sm:block active:scale-90"
-                                    title="10s Back"
+                                    aria-label="۱۰ ثانیه عقب"
                                 >
                                     <FaArrowRotateRight className="text-lg" />
                                 </button>
@@ -199,7 +211,8 @@ const GlobalPlayer = () => {
                                     
                                     {/* دکمه آیکون */}
                                     <button 
-                                        onClick={toggleMute} 
+                                        onClick={toggleMute}
+                                        aria-label={isMuted ? "فعال کردن صدا" : "بی‌صدا"}
                                         className="w-9 h-full flex items-center justify-center text-gray-400 group-hover/vol:text-white transition-colors shrink-0 z-10"
                                     >
                                         {isMuted || volume === 0 ? <FaVolumeXmark size={14}/> : <FaVolumeHigh size={14}/>}
@@ -212,7 +225,8 @@ const GlobalPlayer = () => {
                                             min="0" 
                                             max="1" 
                                             step="0.01" 
-                                            value={isMuted ? 0 : volume} 
+                                            value={isMuted ? 0 : volume}
+                                            aria-label="بلندی صدا"
                                             onChange={handleVolumeChange}
                                             className="w-full h-1.5 mr-3 rounded-full cursor-pointer appearance-none focus:outline-none"
                                             style={{
@@ -242,6 +256,7 @@ const GlobalPlayer = () => {
                                 {/* Speed Button */}
                                 <button 
                                     onClick={toggleSpeed}
+                                    aria-label={`سرعت پخش ${playbackRate}` }
                                     className="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white text-[10px] font-bold border border-white/5 transition-all flex items-center justify-center active:scale-95"
                                 >
                                     {playbackRate}x
@@ -252,6 +267,7 @@ const GlobalPlayer = () => {
                                 {/* Close Button */}
                                 <button 
                                     onClick={closePlayer}
+                                    aria-label="بستن پخش‌کننده"
                                     className="w-8 h-8 rounded-full hover:bg-red-500/20 text-gray-400 hover:text-red-500 transition-all flex items-center justify-center active:scale-95"
                                 >
                                     <FaXmark />
@@ -261,19 +277,20 @@ const GlobalPlayer = () => {
                         </div>
                     </div>
 
+                    {audioError && <p role="status" className="px-3 pb-2 text-sm text-noir-tea">این فایل صوتی پخش نشد. دوباره تلاش کنید.</p>}
                     {/* Hidden Audio Element */}
                     <audio 
                         ref={audioRef} 
-                        src={currentEpisode.audio_url} 
+                        src={source}
+                        preload="metadata"
+                        onLoadStart={() => { setCurrentTime(0); setDuration(0); setAudioError(false); }}
+                        onError={() => { setAudioError(true); setIsPlaying(false); }}
                         onTimeUpdate={handleTimeUpdate}
                         onLoadedMetadata={handleLoadedMetadata}
                         onEnded={() => setIsPlaying(false)}
-                        onPause={() => setIsPlaying(false)}
-                        onPlay={() => setIsPlaying(true)}
                     />
                 </div>
-            </motion.div>
-        </AnimatePresence>
+        </div>
     );
 };
 

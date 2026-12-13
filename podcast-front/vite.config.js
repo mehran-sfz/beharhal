@@ -1,9 +1,10 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
+import { cwd } from 'node:process'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
+  const env = loadEnv(mode, cwd(), '')
 
   const domain = env.DOMAIN_NAME || ''
 
@@ -17,7 +18,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       allowedHosts: hosts,
       watch: {
-        usePolling: true,
+        usePolling: env.VITE_USE_POLLING === 'true',
       },
     }
   }

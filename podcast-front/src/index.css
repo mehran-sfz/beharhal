@@ -1,5 +1,4 @@
 /* podcast-front/src/index.css */
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;300;400;500;700;900&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -31,10 +30,56 @@ body {
 
   /* === جادوی GPU === */
   /* این کلاس باعث می‌شود رندر این المان به کارت گرافیک سپرده شود */
-  .gpu-accelerated {
-    transform: translate3d(0, 0, 0);
-    backface-visibility: hidden;
-    perspective: 1000px;
-    will-change: transform, opacity;
+  .gpu-accelerated { backface-visibility: hidden; }
+}
+
+:root { color-scheme: dark; }
+body { margin: 0; min-inline-size: 0; }
+:focus-visible { outline: 2px solid #e6a668; outline-offset: 3px; }
+
+.behar-hero {
+  min-block-size: clamp(30rem, 76svh, 52rem);
+  background: radial-gradient(ellipse at 15% 28%, #312012 0%, transparent 58%), #100d0b;
+}
+.behar-hero-layout {
+  display: grid;
+  align-items: end;
+  gap: clamp(1.75rem, 6vw, 5rem);
+  padding-block: clamp(7rem, 15vw, 11rem) clamp(2rem, 8vw, 5rem);
+}
+.behar-hero-title { font-size: clamp(2.8rem, 9.5vw, 8rem); }
+.behar-card {
+  background: #1d1714;
+  border: 1px solid #392e27;
+  border-radius: 1rem;
+}
+@media (min-width: 64rem) {
+  .behar-hero-layout { grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+.behar-player {
+  animation: behar-player-enter 180ms ease-out both;
+}
+@keyframes behar-player-enter {
+  from { opacity: 0; transform: translateY(0.65rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+
+@media (max-width: 39.99rem) {
+  /* Without editorial art, let the headline stack determine the hero's height. */
+  .behar-hero--plain { min-block-size: auto; }
+  .behar-hero--plain .behar-hero-layout {
+    gap: 1.5rem;
+    padding-block: 6rem 2rem;
   }
 }

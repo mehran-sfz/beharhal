@@ -1,4 +1,6 @@
 // podcast-front/tailwind.config.js
+import typography from '@tailwindcss/typography';
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -9,12 +11,12 @@ export default {
     extend: {
       colors: {
         noir: {
-          bg: '#050505',      // سیاهی عمیق‌تر
-          surface: '#121212', 
-          text: '#E5E5E5',
-          muted: '#737373',
-          tea: '#D97706',     // رنگ چای
-          'tea-glow': '#F59E0B',
+          bg: '#100d0b',      // سیاهی عمیق‌تر
+          surface: '#1d1714',
+          text: '#f1e7dd',
+          muted: '#ad9d91',
+          tea: '#e6a668',     // رنگ چای
+          'tea-glow': '#f1b77d',
         }
       },
       fontFamily: {
@@ -22,8 +24,8 @@ export default {
         body: ['Modam', 'sans-serif'],
         about: ['Azar', 'sans-serif'],
         description: ['Modam', 'sans-serif'],
-        blog: ['Rooznameh', 'sans-serif'],
-        content: ['Rooznameh', 'sans-serif'],
+        blog: ['Modam', 'sans-serif'],
+        content: ['Modam', 'sans-serif'],
       },
       boxShadow: {
         'glass': '0 4px 30px rgba(0, 0, 0, 0.5)',
@@ -47,6 +49,6 @@ export default {
     },
   },
   plugins: [
-    require('@tailwindcss/typography'),
+    typography,
   ], 
 }
