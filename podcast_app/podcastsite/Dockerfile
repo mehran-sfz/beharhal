@@ -34,3 +34,5 @@ RUN chmod +x entrypoint.sh
 # Define the entrypoint
 ENTRYPOINT ["/usr/src/app/entrypoint.sh"]
 # --- NEW SECTION END ---
+# Render supplies PORT; local Compose can still override the command.
+CMD ["sh", "-c", "exec gunicorn podcastsite.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers ${WEB_CONCURRENCY:-2} --timeout 60 --access-logfile - --error-logfile -"]

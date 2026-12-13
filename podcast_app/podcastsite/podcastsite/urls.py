@@ -1,5 +1,6 @@
 # my_project/urls.py (Main URL configuration)
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 
@@ -22,7 +23,12 @@ router.register(r'donations', DonationLinkViewSet)
 router.register(r'episodes', EpisodeViewSet)
 router.register(r'blog', BlogPostViewSet, basename='blog')
 
+def health(request):
+    return JsonResponse({'status': 'ok'})
+
+
 urlpatterns = [
+    path('healthz/', health, name='health'),
     path('admin/', admin.site.urls),
     path('', RedirectView.as_view(url='/panel/dashboard/', permanent=False), name='home'),
     
@@ -31,8 +37,6 @@ urlpatterns = [
     
     # API Router URLs
     path('api/', include(router.urls)),
-    path('api/episodes/latest/', EpisodeViewSet.as_view({'get': 'latest'}), name='latest-episode'),
-    path('api/episodes/featured/', EpisodeViewSet.as_view({'get': 'featured'}), name='featured-episodes'),
     
     path('api/guests/', GuestViewSet.as_view({'get': 'list'}), name='guest-list'),
     

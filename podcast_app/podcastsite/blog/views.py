@@ -32,7 +32,7 @@ class BlogPostViewSet(viewsets.ReadOnlyModelViewSet):
     - Custom action for recent posts
     """
     # Only select published posts, ordered by newest first
-    queryset = BlogPost.objects.filter(is_published=True).order_by('-published_at')
+    queryset = BlogPost.objects.filter(is_published=True).select_related('author').order_by('-published_at', '-pk')
     serializer_class = BlogPostSerializer
     
     # 1. Set the custom pagination class
@@ -59,7 +59,7 @@ class BlogPostViewSet(viewsets.ReadOnlyModelViewSet):
     
     def get_queryset(self):
         # کوئری‌ست پایه (فقط منتشر شده‌ها و مرتب‌سازی)
-        queryset = BlogPost.objects.filter(is_published=True).order_by('-published_at')
+        queryset = BlogPost.objects.filter(is_published=True).select_related('author').order_by('-published_at', '-pk')
 
         # دریافت پارامتر فیلتر زمان از URL
         date_range = self.request.query_params.get('date_range')
@@ -69,7 +69,7 @@ class BlogPostViewSet(viewsets.ReadOnlyModelViewSet):
             
             if date_range == 'today':
                 # پست‌های امروز
-                queryset = queryset.filter(published_at__date=now.date())
+                queryset = queryset.filter(published_at__date=timezone.localdate(now))
             
             elif date_range == 'week':
                 # پست‌های ۷ روز اخیر

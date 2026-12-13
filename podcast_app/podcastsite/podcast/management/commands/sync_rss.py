@@ -1,104 +1,77 @@
 import feedparser
+import requests
 from dateutil import parser as date_parser
-from django.core.management.base import BaseCommand
+from django.conf import settings
+from django.core.management.base import BaseCommand, CommandError
+from django.utils import timezone
 from podcast.models import Episode
-from podcastsite.settings import RSS_URL
+
+
+def positive_number(value):
+    try:
+        number = int(value)
+        return number if 0 < number <= 2147483647 else 1
+    except (TypeError, ValueError):
+        return 1
+
 
 class Command(BaseCommand):
-    help = 'Syncs episodes from Anchor/Spotify RSS feed using update_or_create'
+    help = "Sync episodes from the configured podcast RSS feed."
 
     def handle(self, *args, **options):
-        # Your podcast RSS feed URL
-        rss_url = RSS_URL
-        
-        if not rss_url:
-            self.stderr.write("RSS_URL is not configured.")
-            return
-        
-        self.stdout.write(f"Starting sync from {rss_url}...")
-        
-        # 1. Download and parse the RSS feed
-        feed = feedparser.parse(rss_url)
-        
-        created_count = 0
-        updated_count = 0
-        
+        if not settings.RSS_URL:
+            raise CommandError("RSS_URL is not configured.")
+
+        try:
+            response = requests.get(settings.RSS_URL, timeout=(5, 20))
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            raise CommandError("Failed to download the podcast feed.") from exc
+
+        feed = feedparser.parse(response.content)
+        if not feed.entries and feed.bozo:
+            raise CommandError("The response did not contain a readable RSS feed.")
+
+        created_count = updated_count = skipped_count = 0
         for entry in feed.entries:
-            # 2. Get GUID (Unique Identifier)
-            # We use this to check if the episode exists
-            guid = entry.id
-            
-            # 3. Extract basic information
-            title = entry.title
-            description = entry.summary  # or entry.description
-            
-            # Parse publication date to Python datetime object
-            published_date = date_parser.parse(entry.published)
-            
-            # 4. Find audio file link (MP3)
-            # Audio files are usually inside 'enclosures' tag in RSS
-            audio_url = ""
-            
-            # Default values
-            duration = "00:00"
-            cover_image_url = ""
-            
-            # Loop through enclosures to find the audio file
-            if hasattr(entry, 'enclosures'):
-                for enclosure in entry.enclosures:
-                    if enclosure.type == 'audio/mpeg' or enclosure.type == 'audio/x-m4a':
-                        audio_url = enclosure.href
-                        break
-            
-            # Extract duration (usually in itunes_duration)
-            if 'itunes_duration' in entry:
-                duration = entry.itunes_duration
+            guid = str(entry.get("id") or entry.get("link") or "").strip()
+            title = str(entry.get("title") or "").strip()
+            raw_date = entry.get("published") or entry.get("updated")
+            audio_url = next((
+                item["href"] for item in entry.get("enclosures", [])
+                if item.get("href") and str(item.get("type", "")).lower().startswith("audio/")
+            ), "")
+            if not guid or len(guid) > 255 or not title or not raw_date or not audio_url or len(audio_url) > 500:
+                skipped_count += 1
+                continue
+            try:
+                published = date_parser.parse(raw_date)
+                if timezone.is_naive(published):
+                    published = timezone.make_aware(published)
+            except (TypeError, ValueError, OverflowError):
+                skipped_count += 1
+                continue
 
-            # 5. Find episode cover image
-            if 'image' in entry:
-                cover_image_url = entry.image.href
-            elif 'itunes_image' in entry:
-                cover_image_url = entry.itunes_image.href
-            
-            # 6. Extract Season and Episode Numbers
-            season_number = 1
-            episode_number = 1
-
-            if 'itunes_season' in entry and entry.itunes_season:
-                try:
-                    season_number = int(entry.itunes_season)
-                except ValueError:
-                    pass 
-
-            if 'itunes_episode' in entry and entry.itunes_episode:
-                try:
-                    episode_number = int(entry.itunes_episode)
-                except ValueError:
-                    pass 
-
-            # 7. Update or Create Logic
-            # It looks up the object by 'guid'. 
-            # If found, it updates the fields in 'defaults'.
-            # If not found, it creates a new one.
-            episode, created = Episode.objects.update_or_create(
+            image = entry.get("image") or entry.get("itunes_image") or {}
+            cover = (image.get("href", "") if isinstance(image, dict) else str(image)) or ""
+            _, created = Episode.objects.update_or_create(
                 guid=guid,
                 defaults={
-                    'title': title,
-                    'description': description,
-                    'audio_url': audio_url,
-                    'cover_image_url': cover_image_url,
-                    'published_date': published_date,
-                    'duration': duration,
-                    'season_number': season_number,
-                    'episode_number': episode_number,
-                }
+                    "title": title[:255],
+                    "description": entry.get("summary") or entry.get("description") or "",
+                    "audio_url": audio_url,
+                    "published_date": published,
+                    "cover_image_url": cover if len(cover) <= 500 else "",
+                    "duration": str(entry.get("itunes_duration") or "00:00")[:20],
+                    "season_number": positive_number(entry.get("itunes_season")),
+                    "episode_number": positive_number(entry.get("itunes_episode")),
+                },
             )
-            
             if created:
                 created_count += 1
-                self.stdout.write(self.style.SUCCESS(f"Created: {title}"))
             else:
                 updated_count += 1
-                self.stdout.write(f"Updated: {title}")
 
-        self.stdout.write(self.style.SUCCESS(f"\nSync Complete! Created: {created_count}, Updated: {updated_count}"))
+        self.stdout.write(self.style.SUCCESS(
+            f"RSS sync: {created_count} created, {updated_count} updated, {skipped_count} skipped."
+        ))

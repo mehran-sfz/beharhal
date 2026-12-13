@@ -21,7 +21,7 @@ from .forms import PodcastInfoForm, DonationLinkForm, PersonForm, SiteImagesForm
 # ====================================================================
 
 class PersonViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Person.objects.all()
+    queryset = Person.objects.order_by('pk')
     serializer_class = PersonSerializer
     
     filter_backends = [DjangoFilterBackend]
@@ -48,8 +48,8 @@ class SiteImagesAPIView(views.APIView):
     """
     
     def get(self, request):
-        # Singleton pattern: Get ID=1 or create it
-        instance, created = SiteImages.objects.get_or_create(pk=1)
+        # Reading the public endpoint must not create data.
+        instance = SiteImages.objects.filter(pk=1).first() or SiteImages(pk=1)
         
         # Get 'fields' from URL query params (e.g., ?fields=logo,main_background)
         fields_param = request.query_params.get('fields')
@@ -57,7 +57,7 @@ class SiteImagesAPIView(views.APIView):
         
         if fields_param:
             # Split the string by comma to get a list
-            target_fields = fields_param.split(',')
+            target_fields = [field.strip() for field in fields_param.split(',') if field.strip()]
             
         # Initialize serializer with the dynamic fields
         serializer = SiteImagesSerializer(

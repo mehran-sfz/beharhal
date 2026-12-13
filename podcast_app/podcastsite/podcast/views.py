@@ -33,7 +33,7 @@ class EpisodeViewSet(viewsets.ReadOnlyModelViewSet):
     API endpoint for Episodes. Read-only access.
     Supports filtering, searching, and custom actions (latest, summary).
     """
-    queryset = Episode.objects.all().order_by('-published_date')
+    queryset = Episode.objects.prefetch_related('people').order_by('-published_date', '-pk')
     serializer_class = EpisodeSerializer
     
     # Set the custom pagination class defined above
@@ -83,7 +83,7 @@ class EpisodeViewSet(viewsets.ReadOnlyModelViewSet):
     
     @action(detail=False, methods=['get'])
     def seasons(self, request):
-        seasons = self.queryset.values_list('season_number', flat=True).distinct().order_by('season_number')
+        seasons = Episode.objects.values_list('season_number', flat=True).distinct().order_by('season_number')
         return Response(list(seasons))
     
     

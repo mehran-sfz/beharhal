@@ -47,14 +47,11 @@ if [[ "$@" == *"gunicorn"* ]]; then
     python manage.py collectstatic --noinput --clear
 
     # --- CRON SETUP ---
-    echo "Setting up Cron jobs..."
-    # 1. Remove existing jobs to avoid duplicates
-    python manage.py crontab remove || true
-    # 2. Add defined jobs
-    python manage.py crontab add
-    # 3. Start the cron service
-    service cron start
-    # -----------------------
+    if [[ "${ENABLE_RSS_CRON:-true}" == "true" && -z "${RENDER:-}" ]]; then
+        python manage.py crontab remove || true
+        python manage.py crontab add
+        service cron start
+    fi
 
 else
     echo "-----------------------------------------------------"
