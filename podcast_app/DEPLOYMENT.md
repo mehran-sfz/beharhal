@@ -26,3 +26,8 @@ Use a separate [GitHub Actions schedule](https://docs.github.com/en/actions/refe
 ## Smoke test after setup
 
 Confirm `/healthz/` and `/api/episodes/` return HTTP 200. Open the public site on mobile, filter the archive, open a blog article, and play and pause a real episode. In the network panel, verify that API and media requests succeed over HTTPS. Do not mark the deployment verified only because health is green.
+
+### Managing images and the RSS feed
+
+- In the Persian panel, open **تصاویر سایت** to upload artwork. Select **حذف این تصویر بعد از ذخیره** and save to remove one image. New uploads (up to 8 MiB each) are persisted in the existing Postgres database and served via the API host even with DEBUG off. Legacy files still present under MEDIA_ROOT remain readable. Files already lost from Render's temporary filesystem need to be uploaded again.
+- Open **تنظیمات RSS** at `/panel/podcast/rss/`, save the public HTTPS feed URL, then use **ورود اپیزودها از RSS** to import. Changing the link does not start a sync and does not delete existing episodes. The manual import updates episodes by GUID. This does not enable any scheduled jobs.

@@ -1,7 +1,9 @@
+import json
+from io import StringIO
+
 # podcast/views.py
 from rest_framework import viewsets, filters, pagination
 from rest_framework.decorators import action
-from .models import Episode
 from .serializers import EpisodeSerializer
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework.response import Response
@@ -10,8 +12,14 @@ from django.views.generic import ListView, CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.db.models import Q
-from .models import Episode
-from .forms import EpisodeForm
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.shortcuts import render, redirect
+from django.views.decorators.http import require_http_methods
+from .models import Episode, RSSFeedSettings
+from .forms import EpisodeForm, RSSSettingsForm
 
 
 # ====================================================================
@@ -163,3 +171,26 @@ class EpisodeDeleteView(LoginRequiredMixin, DeleteView):
     model = Episode
     template_name = 'custom_admin/episode_confirm_delete.html'
     success_url = reverse_lazy('episode-list')
+
+@require_http_methods(['GET', 'POST'])
+def rss_settings(request):
+    if not (request.user.is_active and request.user.is_staff and request.user.is_superuser):
+        raise PermissionDenied
+    saved = RSSFeedSettings.objects.filter(pk=1).first()
+    if request.method == 'POST' and request.POST.get('action') == 'import':
+        if saved:
+            try:
+                counts = json.loads(call_command('sync_rss', stdout=StringIO(), as_json=True))
+            except CommandError as exc:
+                messages.error(request, str(exc))
+            else:
+                created, updated, skipped = counts
+                messages.success(request, f'ورود اپیزودها تمام شد: {created} جدید، {updated} به‌روز شد، {skipped} رد شد.')
+        return redirect('rss-settings')
+    form = RSSSettingsForm(request.POST if request.method == 'POST' else None,
+                           initial={'url': saved.url} if saved else None)
+    if request.method == 'POST' and form.is_valid():
+        RSSFeedSettings.objects.update_or_create(pk=1, defaults={'url': form.cleaned_data['url']})
+        messages.success(request, 'لینک RSS ذخیره شد.')
+        return redirect('rss-settings')
+    return render(request, 'custom_admin/rss_settings.html', {'form': form, 'saved': bool(saved)})

@@ -1,6 +1,8 @@
+from django import forms
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Episode
+from .models import Episode, RSSFeedSettings
+from .rss_fetch import FeedFetchError, parse_public_https_url
 
 @admin.register(Episode)
 class EpisodeAdmin(admin.ModelAdmin):
@@ -55,3 +57,26 @@ class EpisodeAdmin(admin.ModelAdmin):
         return bool(obj.audio_url)
     has_audio.boolean = True
     has_audio.short_description = "Audio?"
+
+
+class RSSFeedAdminForm(forms.ModelForm):
+    class Meta:
+        model = RSSFeedSettings
+        fields = ('url',)
+
+    def clean_url(self):
+        url = self.cleaned_data['url']
+        try:
+            parse_public_https_url(url)
+        except FeedFetchError as exc:
+            raise forms.ValidationError(str(exc)) from exc
+        return url
+
+
+@admin.register(RSSFeedSettings)
+class RSSFeedSettingsAdmin(admin.ModelAdmin):
+    form = RSSFeedAdminForm
+    fields = ('url',)
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not RSSFeedSettings.objects.exists()

@@ -1,0 +1,28 @@
+{% extends 'custom_admin/base.html' %}
+{% load static %}
+{% block title %}تنظیمات RSS{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/settings.css' %}">{% endblock %}
+{% block content %}
+<div class="settings-wrapper">
+    <div class="card settings-card">
+        <div class="card-header"><h3><i class="ph ph-rss"></i> تنظیمات RSS</h3></div>
+        <form method="post" class="settings-form">
+            {% csrf_token %}
+            <div class="form-group">
+                {{ form.url.label_tag }}
+                {{ form.url }}
+                {{ form.url.errors }}
+                <small>لینک مستقیم و عمومی فید را وارد کنید، نه لینک صفحهٔ پادکست در اسپاتیفای یا اپل پادکست.</small>
+            </div>
+            <div class="form-footer"><button class="btn-save" type="submit">ذخیرهٔ لینک</button></div>
+        </form>
+        {% if saved %}
+        <form method="post" class="settings-form">
+            {% csrf_token %}
+            <p>اپیزودها از آخرین لینک ذخیره‌شده خوانده می‌شوند.</p>
+            <div class="form-footer"><button class="btn-save" type="submit" name="action" value="import">ورود اپیزودها از RSS</button></div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

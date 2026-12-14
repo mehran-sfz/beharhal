@@ -1,10 +1,13 @@
+import json
+
 import feedparser
 import requests
 from dateutil import parser as date_parser
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
-from podcast.models import Episode
+from podcast.models import Episode, RSSFeedSettings
+from podcast.rss_fetch import FeedFetchError, fetch_public_feed
 
 
 def positive_number(value):
@@ -18,19 +21,29 @@ def positive_number(value):
 class Command(BaseCommand):
     help = "Sync episodes from the configured podcast RSS feed."
 
+    def add_arguments(self, parser):
+        parser.add_argument('--json', action='store_true', dest='as_json', help='Return import totals as JSON.')
+
     def handle(self, *args, **options):
-        if not settings.RSS_URL:
-            raise CommandError("RSS_URL is not configured.")
+        rss = RSSFeedSettings.objects.filter(pk=1).first()
+        if rss:
+            try:
+                body = fetch_public_feed(rss.url)
+            except FeedFetchError as exc:
+                raise CommandError(str(exc)) from exc
+        else:
+            if not settings.RSS_URL:
+                raise CommandError("RSS_URL is not configured.")
+            try:
+                response = requests.get(settings.RSS_URL, timeout=(5, 20))
+                response.raise_for_status()
+                body = response.content
+            except requests.RequestException as exc:
+                raise CommandError("Failed to download the podcast feed.") from exc
 
-        try:
-            response = requests.get(settings.RSS_URL, timeout=(5, 20))
-            response.raise_for_status()
-        except requests.RequestException as exc:
-            raise CommandError("Failed to download the podcast feed.") from exc
-
-        feed = feedparser.parse(response.content)
+        feed = feedparser.parse(body)
         if not feed.entries and feed.bozo:
-            raise CommandError("The response did not contain a readable RSS feed.")
+            raise CommandError("فید RSS قابل‌خواندن نیست." if rss else "The response did not contain a readable RSS feed.")
 
         created_count = updated_count = skipped_count = 0
         for entry in feed.entries:
@@ -52,7 +65,7 @@ class Command(BaseCommand):
                 skipped_count += 1
                 continue
 
-            image = entry.get("image") or entry.get("itunes_image") or {}
+            image = entry.get("image") or entry.get("itunes_image") or feed.feed.get("image") or {}
             cover = (image.get("href", "") if isinstance(image, dict) else str(image)) or ""
             _, created = Episode.objects.update_or_create(
                 guid=guid,
@@ -72,6 +85,7 @@ class Command(BaseCommand):
             else:
                 updated_count += 1
 
-        self.stdout.write(self.style.SUCCESS(
-            f"RSS sync: {created_count} created, {updated_count} updated, {skipped_count} skipped."
-        ))
+        summary = (created_count, updated_count, skipped_count)
+        if options['as_json']:
+            return json.dumps(summary)
+        self.stdout.write(self.style.SUCCESS("RSS sync: {} created, {} updated, {} skipped.".format(*summary)))

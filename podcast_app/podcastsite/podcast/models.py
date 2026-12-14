@@ -24,3 +24,13 @@ class Episode(models.Model):
 
     def __str__(self):
         return f"S{self.season_number}E{self.episode_number} - {self.title}"
+
+class RSSFeedSettings(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    url = models.URLField('Podcast RSS URL', max_length=1000)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name='podcast_single_rss_settings')]
+
+    def __str__(self):
+        return 'Podcast RSS feed'

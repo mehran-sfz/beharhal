@@ -1,6 +1,7 @@
 # podcast/forms.py
 from django import forms
 from .models import Episode
+from .rss_fetch import FeedFetchError, parse_public_https_url
 
 class EpisodeForm(forms.ModelForm):
     class Meta:
@@ -17,3 +18,17 @@ class EpisodeForm(forms.ModelForm):
             'duration': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'MM:SS'}),
             'people': forms.SelectMultiple(attrs={'class': 'form-control'}),
         }
+
+class RSSSettingsForm(forms.Form):
+    url = forms.URLField(
+        label='لینک فید RSS پادکست', max_length=1000, assume_scheme='https',
+        widget=forms.URLInput(attrs={'class': 'form-control', 'dir': 'ltr', 'placeholder': 'https://…/rss'}),
+    )
+
+    def clean_url(self):
+        url = self.cleaned_data['url']
+        try:
+            parse_public_https_url(url)
+        except FeedFetchError as exc:
+            raise forms.ValidationError(str(exc)) from exc
+        return url

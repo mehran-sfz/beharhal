@@ -4,10 +4,11 @@ from .views import (
     EpisodeListView, 
     EpisodeCreateView, 
     EpisodeUpdateView, 
-    EpisodeDeleteView
+    EpisodeDeleteView, rss_settings
 )
 
 urlpatterns = [
+    path('rss/', rss_settings, name='rss-settings'),
     path('list/', EpisodeListView.as_view(), name='episode-list'),
     path('add/', EpisodeCreateView.as_view(), name='episode-add'),
     path('edit/<int:pk>/', EpisodeUpdateView.as_view(), name='episode-edit'),

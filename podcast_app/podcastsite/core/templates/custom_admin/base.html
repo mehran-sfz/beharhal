@@ -34,7 +34,7 @@
                     <li class="section-title">محتوا</li>
                     
                     <li>
-                        <a href="{% url 'episode-list' %}" class="nav-link {% if 'episode' in request.path or 'podcast' in request.path %}active{% endif %}">
+                        <a href="{% url 'episode-list' %}" class="nav-link {% if 'podcast' in request.path and request.resolver_match.url_name != 'rss-settings' %}active{% endif %}">
                             <i class="ph ph-microphone"></i>
                             <span>اپیزودها</span>
                         </a>
@@ -92,6 +92,12 @@
                         <a href="{% url 'site-images' %}" class="nav-link {% if 'settings/images' in request.path %}active{% endif %}">
                             <i class="ph ph-image"></i>
                             <span>تصاویر سایت</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'rss-settings' %}" class="nav-link {% if request.resolver_match.url_name == 'rss-settings' %}active{% endif %}">
+                            <i class="ph ph-rss"></i>
+                            <span>تنظیمات RSS</span>
                         </a>
                     </li>
                     <li>

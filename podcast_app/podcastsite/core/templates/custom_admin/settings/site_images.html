@@ -76,6 +76,10 @@
 
 
     
+    .clear-image { display: flex; align-items: center; justify-content: center; gap: .45rem;
+        color: #991b1b; margin-top: .75rem; cursor: pointer; word-break: normal; }
+    .missing-image { font-size: .78rem; color: #991b1b; }
+    .errorlist { color: #991b1b; list-style: none; padding: 0; word-break: normal; }
 </style>
 {% endblock %}
 
@@ -88,23 +92,26 @@
         
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
+            {{ form.non_field_errors }}
             
             <div class="images-grid">
                 {% for field in form %}
                 <div class="img-upload-card">
-                    <label class="img-label">{{ field.label }}</label>
+                    <label class="img-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
                     
-                    <div class="preview-box {% if field.value %}has-image{% endif %}" id="preview-{{ field.name }}">
-                        {% if field.value %}
-                        <img src="{{ field.value.url }}">
+                    <div class="preview-box {% if field.value and field.value.url %}has-image{% endif %}" id="preview-{{ field.name }}">
+                        {% if field.value and field.value.url %}
+                        <img src="{{ field.value.url }}" alt="">
                         {% else %}
-                        <img src="">
+                        <img alt="">
                         {% endif %}
                         <i class="ph ph-image"></i>
                     </div>
+                    <p class="missing-image" hidden>فایل تصویر در دسترس نیست. لطفاً دوباره آپلودش کنید.</p>
 
                     <div class="file-wrapper">
                         {{ field }}
+                        {{ field.errors }}
                     </div>
                     
                     {% if field.help_text %}
@@ -135,14 +142,26 @@
             const previewBox = card.querySelector('.preview-box');
             const img = previewBox.querySelector('img');
             const icon = previewBox.querySelector('i');
+            const missing = card.querySelector('.missing-image');
+            const showMissing = () => {
+                previewBox.classList.remove('has-image');
+                img.style.display = 'none';
+                icon.style.display = '';
+                missing.hidden = false;
+            };
+            img.addEventListener('error', showMissing);
+            if (img.getAttribute('src') && img.complete && !img.naturalWidth) showMissing();
 
             if (input) {
                 input.addEventListener('change', function(e) {
                     const file = e.target.files[0];
+                    const clear = card.querySelector('input[type="checkbox"]');
+                    if (clear && file) clear.checked = false;
                     if (file) {
                         const reader = new FileReader();
                         reader.onload = function(e) {
                             img.src = e.target.result;
+                            missing.hidden = true;
                             img.style.display = 'block';
                             icon.style.display = 'none';
                             previewBox.style.border = 'none'; // حذف خط چین

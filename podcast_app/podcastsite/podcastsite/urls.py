@@ -13,8 +13,7 @@ from django.views.generic import RedirectView
 from django.contrib.auth.views import LogoutView
 from core.views import AdminLoginView
 
-from django.conf import settings
-from django.conf.urls.static import static
+from media_assets.views import serve_media
 
 # Create a router and register our viewsets with it.
 router = DefaultRouter()
@@ -28,6 +27,7 @@ def health(request):
 
 
 urlpatterns = [
+    path('media/<path:name>', serve_media, name='public-media'),
     path('healthz/', health, name='health'),
     path('admin/', admin.site.urls),
     path('', RedirectView.as_view(url='/panel/dashboard/', permanent=False), name='home'),
@@ -56,6 +56,3 @@ urlpatterns = [
     path('panel/communication/', include('communication.urls')),
     
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

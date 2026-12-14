@@ -49,7 +49,32 @@ class PersonForm(forms.ModelForm):
         }
         
         
+class SiteImageInput(forms.ClearableFileInput):
+    template_name = 'custom_admin/settings/widgets/site_image.html'
+
+
 class SiteImagesForm(forms.ModelForm):
+    def clean(self):
+        from media_assets.storage import MAX_BYTES, MediaUploadError, inspect_image
+        cleaned = super().clean()
+        for name, file in self.files.items():
+            field = self.fields.get(name)
+            if not isinstance(field, forms.ImageField) or name in self.errors:
+                continue
+            if file.size > MAX_BYTES:
+                self.add_error(name, 'حجم تصویر نباید بیشتر از ۸ مگابایت باشد.')
+                continue
+            try:
+                inspect_image(file)
+            except MediaUploadError as exc:
+                self.add_error(name, exc)
+        return cleaned
+
     class Meta:
         model = SiteImages
         fields = '__all__'
+        widgets = {
+            field.name: SiteImageInput
+            for field in SiteImages._meta.fields
+            if field.get_internal_type() == 'ImageField'
+        }
